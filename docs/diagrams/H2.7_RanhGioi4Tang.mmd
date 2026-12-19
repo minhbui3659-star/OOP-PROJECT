@@ -1,0 +1,34 @@
+flowchart TD
+    BR["Trình duyệt (người dùng)"]
+
+    subgraph L1["Tầng 1 - Giao diện"]
+        V["Views/*.cshtml<br/>(Razor + Bootstrap)"]
+        VM["ViewModels/<br/>ReportBreakdownViewModel, CompleteWorkOrderViewModel..."]
+    end
+
+    subgraph L2["Tầng 2 - Điều khiển"]
+        C["Controllers/<br/>BreakdownController, WorkOrderController..."]
+    end
+
+    subgraph L3["Tầng 3 - Nghiệp vụ"]
+        IS["Interfaces/ IBreakdownService, IWorkOrderService..."]
+        S["Services/<br/>BreakdownService, WorkOrderService...<br/>Strategies/, Factories/"]
+        M["Models/ + Enums/ + Exceptions/<br/>EquipmentAsset, WorkOrder, SparePart..."]
+    end
+
+    subgraph L4["Tầng 4 - Dữ liệu"]
+        IR["IRepository&lt;T&gt;"]
+        R["Repositories/ JsonRepository&lt;T&gt;"]
+        D[("Data/*.json")]
+    end
+
+    BR -- "HTTP GET/POST" --> C
+    C -- "nhận dữ liệu form qua" --> VM
+    C -- "gọi qua interface" --> IS
+    S -. "thực thi" .-> IS
+    S -- "gọi hàm nghiệp vụ" --> M
+    S -- "gọi qua interface" --> IR
+    R -. "thực thi" .-> IR
+    R -- "đọc / ghi" --> D
+    C -- "trả kết quả" --> V
+    V -- "trang HTML" --> BR

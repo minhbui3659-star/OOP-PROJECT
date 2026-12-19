@@ -1,0 +1,58 @@
+sequenceDiagram
+autonumber
+actor TE as Technician
+participant WC as WorkOrderController
+participant WS as WorkOrderService
+participant RW as IRepository~WorkOrder~
+participant RS as IRepository~SparePart~
+participant WO as WorkOrder
+participant SP as SparePart
+participant RE as IRepository~EquipmentAsset~
+participant RM as IRepository~MaintenanceSchedule~
+participant MS as MaintenanceSchedule
+participant ST as IScheduleCalculationStrategy
+participant EQ as EquipmentAsset
+TE->>WC: POST Complete(CompleteWorkOrderViewModel)
+WC->>WC: technicianId = claim "TechnicianId" của User
+WC->>WS: CompleteWorkOrder(workOrderId, technicianId, usedParts)
+WS->>RW: GetById(workOrderId)
+RW-->>WS: workOrder
+alt workOrder.TechnicianId != technicianId
+  WS-->>WC: throw WorkOrderAccessDeniedException  [UC-05 E3]
+else đúng KTV được giao
+  opt workOrder.Status != InProgress (kiểm tra sớm)
+    WS-->>WC: throw InvalidStateTransitionException  [QT-02]
+  end
+  WS->>WS: gộp usedParts theo SparePartId (cộng Quantity, Quantity ≤ 0 hoặc mã không tồn tại → lỗi)
+  loop mỗi mã phụ tùng đã gộp (kiểm tra trước, chưa trừ)
+    WS->>RS: GetById(sparePartId)
+    WS->>SP: HasEnoughStock(totalQuantity)
+  end
+  alt có mã thiếu hàng
+    WS-->>WC: throw InsufficientSparePartException  [QT-03]
+  else đủ hàng cho mọi mã
+    loop mỗi mã phụ tùng đã gộp
+      WS->>SP: DeductStock(totalQuantity)  [QT-03]
+      WS->>WO: AddUsedPart(new SparePartUsage(sparePartId, totalQuantity, UnitPrice))
+    end
+    WS->>WO: Complete(today)
+    WO->>WO: TransitionTo(Completed)  [QT-02], gán CompletedDate
+    WS->>RE: GetById(workOrder.EquipmentId)
+    alt PreventiveWorkOrder
+      WS->>RM: GetById(ScheduleId)
+      WS->>WS: strategy = chọn theo schedule.CycleType
+      WS->>MS: UpdateNextDueDate(strategy, today, equipment)  [QT-05]
+      MS->>ST: CalculateNextDueDate(today, CycleValue, equipment)
+      ST-->>MS: nextDueDate
+      WS->>RM: Update(schedule)
+    else CorrectiveWorkOrder
+      WS->>EQ: MarkAsActive()  [QT-07, chỉ Broken → Active]
+      WS->>RE: Update(equipment)
+    end
+    WS->>RS: Update(sparePart) cho từng mã
+    WS->>RW: Update(workOrder)
+    WS-->>WC: hoàn tất
+    WC-->>TE: RedirectToAction("Details", id)
+  end
+end
+Note over WC,WS: Mọi ngoại lệ là lớp con của DomainValidationException:<br/>Controller bắt, ghi thông báo tiếng Việt vào ModelState và trả lại form.

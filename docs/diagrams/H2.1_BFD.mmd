@@ -1,0 +1,27 @@
+flowchart LR
+    F1["F1 Quản lý bảo trì thiết bị"]
+    F1 --> F11["F1.1 Quản lý danh mục"]
+    F1 --> F12["F1.2 Quản lý bảo trì định kỳ"]
+    F1 --> F13["F1.3 Xử lý sự cố & lệnh công việc"]
+    F1 --> F14["F1.4 Quản lý kho phụ tùng"]
+    F1 --> F15["F1.5 Lập báo cáo thống kê"]
+
+    F11 --> F111["F1.1.1 Thêm, sửa, thanh lý thiết bị<br/>EquipmentController.Create / Edit / Decommission"]
+    F11 --> F112["F1.1.2 Thêm, sửa kỹ thuật viên<br/>TechnicianController.Create / Edit"]
+    F11 --> F113["F1.1.3 Thêm, sửa vị trí và nhà cung cấp<br/>LocationController, SupplierController"]
+
+    F12 --> F121["F1.2.1 Lập lịch bảo trì<br/>ScheduleController.Create"]
+    F12 --> F122["F1.2.2 Tra cứu lịch đến hạn<br/>ScheduleController.Due"]
+    F12 --> F123["F1.2.3 Sinh lệnh bảo trì từ lịch<br/>ScheduleController.GenerateWorkOrder"]
+
+    F13 --> F131["F1.3.1 Báo hỏng thiết bị<br/>BreakdownController.ReportBreakdown"]
+    F13 --> F132["F1.3.2 Giao lệnh cho kỹ thuật viên<br/>WorkOrderController.Assign"]
+    F13 --> F133["F1.3.3 Bắt đầu hoặc hủy lệnh<br/>WorkOrderController.Start / Cancel"]
+    F13 --> F134["F1.3.4 Hoàn thành lệnh, ghi phụ tùng<br/>WorkOrderController.Complete"]
+
+    F14 --> F141["F1.4.1 Thêm, sửa phụ tùng<br/>SparePartController.Create / Edit"]
+    F14 --> F142["F1.4.2 Nhập kho phụ tùng<br/>SparePartController.StockIn"]
+    F14 --> F143["F1.4.3 Cảnh báo tồn kho thấp<br/>SparePartController.LowStock"]
+
+    F15 --> F151["F1.5.1 Thống kê thiết bị hỏng nhiều<br/>ReportController.MostFailedEquipment"]
+    F15 --> F152["F1.5.2 Thống kê chi phí phụ tùng theo tháng<br/>ReportController.MonthlySparePartCost"]

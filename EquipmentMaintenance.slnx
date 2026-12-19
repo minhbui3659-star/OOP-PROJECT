@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="EquipmentMaintenance.Tests/EquipmentMaintenance.Tests.csproj" />
+  <Project Path="EquipmentMaintenanceWeb/EquipmentMaintenanceWeb.csproj" />
+</Solution>

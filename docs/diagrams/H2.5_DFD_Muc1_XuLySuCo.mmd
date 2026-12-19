@@ -1,0 +1,42 @@
+flowchart TD
+    MM["Maintenance Manager"]
+    TE["Technician"]
+    OP["Operator"]
+
+    P31(("3.1 Tiếp nhận<br/>báo hỏng"))
+    P32(("3.2 Giao lệnh<br/>cho KTV"))
+    P33(("3.3 Bắt đầu<br/>hoặc hủy lệnh"))
+    P34(("3.4 Hoàn thành lệnh,<br/>ghi phụ tùng"))
+
+    D1[("D1 EquipmentAssets")]
+    D2[("D2 MaintenanceSchedules")]
+    D3[("D3 WorkOrders (+UsedParts)")]
+    D4[("D4 Technicians")]
+    D5[("D5 SpareParts")]
+    D6[("D6 BreakdownReports")]
+
+    OP -- "thông tin sự cố" --> P31
+    D1 -- "trạng thái thiết bị" --> P31
+    P31 -- "phiếu báo hỏng" --> D6
+    P31 -- "trạng thái Broken" --> D1
+    P31 -- "lệnh sửa chữa (New)" --> D3
+    P31 -- "trạng thái phiếu báo hỏng" --> OP
+
+    MM -- "chọn KTV" --> P32
+    D4 -- "danh sách KTV" --> P32
+    D3 -- "lệnh New, số lệnh đang mở" --> P32
+    P32 -- "lệnh Assigned" --> D3
+    P32 -- "lệnh được giao" --> TE
+
+    TE -- "bắt đầu" --> P33
+    MM -- "hủy" --> P33
+    P33 <-- "trạng thái lệnh" --> D3
+
+    TE -- "kết quả, phụ tùng đã dùng" --> P34
+    D5 -- "tồn kho, đơn giá" --> P34
+    P34 -- "trừ tồn kho" --> D5
+    D2 -- "lịch nguồn, chu kỳ" --> P34
+    D1 -- "giờ chạy TB/ngày" --> P34
+    P34 -- "lệnh Completed + CompletedDate + UsedParts" --> D3
+    P34 -- "ngày đến hạn mới (lệnh định kỳ)" --> D2
+    P34 -- "trạng thái Active (lệnh sửa chữa)" --> D1

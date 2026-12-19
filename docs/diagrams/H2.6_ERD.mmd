@@ -1,0 +1,83 @@
+erDiagram
+    LOCATION ||--o{ EQUIPMENT_ASSET : "hosts"
+    SUPPLIER ||--o{ EQUIPMENT_ASSET : "supplies"
+    SUPPLIER ||--o{ SPARE_PART : "supplies"
+    EQUIPMENT_ASSET ||--o{ MAINTENANCE_SCHEDULE : "has"
+    EQUIPMENT_ASSET ||--o{ BREAKDOWN_REPORT : "reported_in"
+    EQUIPMENT_ASSET ||--o{ WORK_ORDER : "serviced_by"
+    MAINTENANCE_SCHEDULE |o--o{ WORK_ORDER : "generates"
+    BREAKDOWN_REPORT |o--|| WORK_ORDER : "triggers"
+    TECHNICIAN |o--o{ WORK_ORDER : "executes"
+    WORK_ORDER ||--o{ SPARE_PART_USAGE : "contains"
+    SPARE_PART ||--o{ SPARE_PART_USAGE : "used_in"
+
+    EQUIPMENT_ASSET {
+        string Id PK
+        string Name
+        string AssetType "Electrical | Mechanical"
+        string LocationId FK
+        string SupplierId FK
+        date InstalledDate
+        string Status "Active | Broken | Decommissioned"
+        int OperatingHours
+        double AverageDailyHours "0 < x <= 24"
+        double PowerRatingKw "chỉ Electrical"
+        int VoltageV "chỉ Electrical"
+        double LoadCapacityKg "chỉ Mechanical"
+    }
+    MAINTENANCE_SCHEDULE {
+        string Id PK
+        string EquipmentId FK
+        string CycleType "ByDays | ByOperatingHours"
+        int CycleValue
+        date NextDueDate
+    }
+    BREAKDOWN_REPORT {
+        string Id PK
+        string EquipmentId FK
+        string ReportedBy
+        datetime ReportedAt
+        string Description
+        string Severity "Low | Medium | High | Critical"
+    }
+    WORK_ORDER {
+        string Id PK
+        string OrderType "Preventive | Corrective"
+        string EquipmentId FK
+        string ScheduleId FK "nullable, chỉ Preventive"
+        string BreakdownReportId FK "nullable, chỉ Corrective"
+        string TechnicianId FK "nullable khi New"
+        date CreatedDate
+        date DueDate
+        date CompletedDate "nullable, khi Completed"
+        string Status "New | Assigned | InProgress | Completed | Cancelled"
+    }
+    SPARE_PART_USAGE {
+        string WorkOrderId PK, FK "ngầm định: nhúng trong WorkOrder"
+        string SparePartId PK, FK
+        int Quantity
+        decimal UnitPriceAtIssue
+    }
+    SPARE_PART {
+        string Id PK
+        string Name
+        decimal UnitPrice
+        int StockQuantity
+        int MinimumStockLevel
+        string SupplierId FK
+    }
+    TECHNICIAN {
+        string Id PK
+        string FullName
+        string Specialty
+    }
+    LOCATION {
+        string Id PK
+        string Name
+        string Department
+    }
+    SUPPLIER {
+        string Id PK
+        string Name
+        string PhoneNumber
+    }

@@ -1,0 +1,164 @@
+---
+config:
+  look: neo
+  theme: redux-color
+  layout: elk
+---
+classDiagram
+direction TB
+class EquipmentAsset {
+  <<abstract>>
+  +Id string
+  +Name string
+  +LocationId string
+  +SupplierId string
+  +InstalledDate DateOnly
+  +Status EquipmentStatus
+  +OperatingHours int
+  +AverageDailyHours double
+  +EnsureMaintainable() void
+  +EnsureCanReportBreakdown() void
+  +MarkAsBroken() void
+  +MarkAsActive() void
+  +Decommission() void
+  +GetTechnicalSummary()* string
+  +Validate() void
+}
+class ElectricalEquipment {
+  +PowerRatingKw double
+  +VoltageV int
+  +GetTechnicalSummary() string
+  +Validate() void
+}
+class MechanicalEquipment {
+  +LoadCapacityKg double
+  +GetTechnicalSummary() string
+  +Validate() void
+}
+class WorkOrder {
+  <<abstract>>
+  -List~SparePartUsage~ _usedParts
+  +Id string
+  +EquipmentId string
+  +TechnicianId string?
+  +CreatedDate DateOnly
+  +DueDate DateOnly
+  +CompletedDate DateOnly?
+  +Status WorkOrderStatus
+  +UsedParts IReadOnlyCollection~SparePartUsage~
+  +Assign(technicianId) void
+  +Start() void
+  +Complete(completedDate) void
+  +Cancel() void
+  -TransitionTo(newStatus) void
+  +AddUsedPart(usage) void
+  +GetTotalPartsCost() decimal
+  +GetSourceReference()* string
+  +GetOrderTypeName()* string
+  +Validate() void
+}
+class PreventiveWorkOrder {
+  +ScheduleId string
+  +GetSourceReference() string
+  +GetOrderTypeName() string
+  +Validate() void
+}
+class CorrectiveWorkOrder {
+  +BreakdownReportId string
+  +GetSourceReference() string
+  +GetOrderTypeName() string
+  +Validate() void
+}
+class SparePartUsage {
+  +SparePartId string
+  +Quantity int
+  +UnitPriceAtIssue decimal
+  +LineTotal decimal
+}
+class Technician {
+  +Id string
+  +FullName string
+  +Specialty string
+}
+class SparePart {
+  +Id string
+  +Name string
+  +UnitPrice decimal
+  +StockQuantity int
+  +MinimumStockLevel int
+  +SupplierId string
+  +DeductStock(quantity) void
+  +AddStock(quantity) void
+  +HasEnoughStock(quantity) bool
+  +IsBelowMinimum() bool
+}
+class MaintenanceSchedule {
+  +Id string
+  +EquipmentId string
+  +CycleType ScheduleCycleType
+  +CycleValue int
+  +NextDueDate DateOnly
+  +UpdateNextDueDate(strategy, completedDate, equipment) void
+  +IsDue(today, daysAhead) bool
+}
+class BreakdownReport {
+  +Id string
+  +EquipmentId string
+  +ReportedBy string
+  +ReportedAt DateTime
+  +Description string
+  +Severity BreakdownSeverity
+}
+class IScheduleCalculationStrategy {
+  <<interface>>
+  +CycleType ScheduleCycleType
+  +CalculateNextDueDate(completedDate, cycleValue, equipment) DateOnly
+}
+class IRepository~T~ {
+  <<interface>>
+  +GetAll() IReadOnlyList~T~
+  +GetById(id) T?
+  +Add(entity) void
+  +Update(entity) void
+  +Delete(id) void
+}
+class JsonRepository~T~ {
+  -string _filePath
+  -object _lock
+}
+class IWorkOrderService {
+  <<interface>>
+  +GetAll() IReadOnlyList~WorkOrder~
+  +GetByTechnician(technicianId) IReadOnlyList~WorkOrder~
+  +AssignTechnician(workOrderId, technicianId) void
+  +StartWorkOrder(workOrderId, technicianId) void
+  +CompleteWorkOrder(workOrderId, technicianId, usedParts) void
+  +CancelWorkOrder(workOrderId) void
+}
+class WorkOrderService {
+  -IRepository~WorkOrder~ _workOrders
+  -IRepository~SparePart~ _spareParts
+  -IRepository~Technician~ _technicians
+  -IRepository~MaintenanceSchedule~ _schedules
+  -IRepository~EquipmentAsset~ _equipments
+  -IEnumerable~IScheduleCalculationStrategy~ _strategies
+  -MaintenanceOptions _options
+}
+
+EquipmentAsset <|-- ElectricalEquipment
+EquipmentAsset <|-- MechanicalEquipment
+WorkOrder <|-- PreventiveWorkOrder
+WorkOrder <|-- CorrectiveWorkOrder
+IRepository~T~ <|.. JsonRepository~T~
+IWorkOrderService <|.. WorkOrderService
+WorkOrder "1" *-- "0..*" SparePartUsage : chứa
+WorkOrder "0..*" o-- "0..1" Technician : được thực hiện bởi
+EquipmentAsset "1" -- "0..*" WorkOrder : được bảo trì bởi
+EquipmentAsset "1" -- "0..*" MaintenanceSchedule : có
+EquipmentAsset "1" -- "0..*" BreakdownReport : bị báo hỏng
+MaintenanceSchedule "1" -- "0..*" PreventiveWorkOrder : sinh ra
+BreakdownReport "1" -- "1" CorrectiveWorkOrder : kích hoạt
+SparePart "1" -- "0..*" SparePartUsage : được xuất trong
+MaintenanceSchedule ..> IScheduleCalculationStrategy : dùng
+WorkOrderService ..> IRepository~T~ : DI qua constructor
+WorkOrderService ..> IScheduleCalculationStrategy : DI qua constructor

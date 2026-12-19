@@ -1,0 +1,37 @@
+flowchart TB
+    BR["Trình duyệt"]
+    subgraph L1["Tầng 1 - Giao diện"]
+        V["Views/ (*.cshtml)"]
+        VM["ViewModels/"]
+        WW["wwwroot/"]
+    end
+    subgraph L2["Tầng 2 - Điều khiển"]
+        C["Controllers/<br/>10 Controller<br/>[Authorize(Roles = ...)]"]
+    end
+    subgraph L3["Tầng 3 - Nghiệp vụ"]
+        I["Interfaces/<br/>8 IService, IRepository&lt;T&gt;,<br/>IScheduleCalculationStrategy,<br/>IEntity, IValidatable"]
+        S["Services/<br/>8 Service + Strategies/ + Factories/"]
+        M["Models/ + Enums/ + Exceptions/"]
+        O["Options/ MaintenanceOptions"]
+    end
+    subgraph L4["Tầng 4 - Dữ liệu"]
+        R["Repositories/<br/>JsonRepository&lt;T&gt;"]
+        D[("Data/*.json")]
+    end
+    P["Program.cs<br/>(Composition Root: đăng ký DI)"]
+
+    BR -- "HTTP GET/POST" --> C
+    C -- "dùng" --> VM
+    C -- "trả" --> V
+    V -- "HTML" --> BR
+    C -- "gọi IService" --> I
+    S -. "thực thi IService" .-> I
+    S -- "gọi IRepository&lt;T&gt;" --> I
+    S --> M
+    S --> O
+    R -. "thực thi IRepository&lt;T&gt;<br/>(phụ thuộc NGƯỢC lên tầng 3)" .-> I
+    R -- "đọc/ghi lớp Model" --> M
+    R --> O
+    R -- "đọc/ghi" --> D
+    P -. "nối interface với lớp thật" .-> S
+    P -. " " .-> R
