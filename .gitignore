@@ -489,3 +489,8 @@ docs/report/
 docs/references/
 docs/images/
 docs/BAN_GIAO.md
+
+# VS Code & binary
+# Loại toàn bộ .vscode/ (ghi đè các dòng !.vscode/... của template ở trên)
+.vscode/
+*.exe
