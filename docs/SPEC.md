@@ -97,7 +97,7 @@ EquipmentMaintenanceWeb/
 │   ├── Shared/_Layout.cshtml, Error.cshtml, _ValidationScriptsPartial.cshtml
 │   ├── Home/ Equipment/ Technician/ Location/ Supplier/ Schedule/
 │   └── Breakdown/ WorkOrder/ SparePart/ Report/ Account/
-├── wwwroot/                             [Tầng 1] css/, js/, lib/bootstrap/
+├── wwwroot/                             [Tầng 1] css/, js/ (phẳng, không CDN)
 ├── appsettings.json
 └── Program.cs
 EquipmentMaintenance.Tests/
