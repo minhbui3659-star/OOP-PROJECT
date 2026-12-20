@@ -2,9 +2,7 @@ using EquipmentMaintenanceWeb.Models;
 
 namespace EquipmentMaintenanceWeb.Interfaces;
 
-/// <summary>
-/// F1.1.3: thêm, sửa vị trí và nhà cung cấp.
-/// </summary>
+/// <summary>F1.1.3: thêm, sửa vị trí và nhà cung cấp.</summary>
 public interface ICatalogService
 {
     IReadOnlyList<Location> GetLocations();

@@ -4,14 +4,10 @@ using EquipmentMaintenanceWeb.Interfaces;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Vị trí đặt thiết bị (kho phụ Locations.json).
-/// </summary>
+/// <summary>Vị trí đặt thiết bị.</summary>
 public class Location : IEntity, IValidatable
 {
-    /// <summary>
-    /// Dùng cho cả tạo mới và đọc JSON (cùng danh sách tham số).
-    /// </summary>
+    /// <summary>Tạo mới và đọc từ JSON.</summary>
     [JsonConstructor]
     public Location(string id, string name, string department)
     {

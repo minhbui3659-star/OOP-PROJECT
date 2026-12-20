@@ -4,14 +4,10 @@ using EquipmentMaintenanceWeb.Interfaces;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Kỹ thuật viên (D4).
-/// </summary>
+/// <summary>Kỹ thuật viên (D4).</summary>
 public class Technician : IEntity, IValidatable
 {
-    /// <summary>
-    /// Dùng cho cả tạo mới và đọc JSON (cùng danh sách tham số).
-    /// </summary>
+    /// <summary>Tạo mới và đọc từ JSON.</summary>
     [JsonConstructor]
     public Technician(string id, string fullName, string specialty)
     {

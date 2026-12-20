@@ -2,9 +2,7 @@ using EquipmentMaintenanceWeb.Models;
 
 namespace EquipmentMaintenanceWeb.Interfaces;
 
-/// <summary>
-/// F1.1.1 (UC-01): thêm, sửa, thanh lý thiết bị.
-/// </summary>
+/// <summary>F1.1.1 (UC-01): thêm, sửa, thanh lý thiết bị.</summary>
 public interface IEquipmentService
 {
     IReadOnlyList<EquipmentAsset> GetAll();

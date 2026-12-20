@@ -4,15 +4,10 @@ using EquipmentMaintenanceWeb.Interfaces;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Một dòng phụ tùng đã xuất cho lệnh công việc. Nhúng trong WorkOrder (Composition),
-/// không có Id riêng, không có Repository riêng.
-/// </summary>
+/// <summary>Dòng phụ tùng đã xuất (Composition).</summary>
 public class SparePartUsage : IValidatable
 {
-    /// <summary>
-    /// Dùng cho cả tạo mới và đọc JSON (cùng danh sách tham số).
-    /// </summary>
+    /// <summary>Tạo mới và đọc từ JSON.</summary>
     [JsonConstructor]
     public SparePartUsage(string sparePartId, int quantity, decimal unitPriceAtIssue)
     {

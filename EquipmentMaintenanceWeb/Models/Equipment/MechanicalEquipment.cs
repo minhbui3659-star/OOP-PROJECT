@@ -4,14 +4,10 @@ using EquipmentMaintenanceWeb.Exceptions;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Thiết bị cơ khí: thêm tải trọng (kg).
-/// </summary>
+/// <summary>Thiết bị cơ khí.</summary>
 public class MechanicalEquipment : EquipmentAsset
 {
-    /// <summary>
-    /// Constructor tạo mới: Status = Active, kiểm tra ngày lắp đặt so với today.
-    /// </summary>
+    /// <summary>Tạo mới.</summary>
     public MechanicalEquipment(string id, string name, string locationId, string supplierId,
         DateOnly installedDate, int operatingHours, double averageDailyHours,
         double loadCapacityKg, DateOnly today)
@@ -22,9 +18,7 @@ public class MechanicalEquipment : EquipmentAsset
         Validate();
     }
 
-    /// <summary>
-    /// Constructor đọc JSON: nhận đủ thuộc tính đã lưu (kể cả Status).
-    /// </summary>
+    /// <summary>Đọc từ JSON.</summary>
     [JsonConstructor]
     internal MechanicalEquipment(string id, string name, string locationId, string supplierId,
         DateOnly installedDate, EquipmentStatus status, int operatingHours, double averageDailyHours,

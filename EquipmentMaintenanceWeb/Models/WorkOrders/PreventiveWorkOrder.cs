@@ -4,14 +4,10 @@ using EquipmentMaintenanceWeb.Exceptions;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Lệnh bảo trì định kỳ, sinh từ lịch bảo trì (F1.2.3).
-/// </summary>
+/// <summary>Lệnh bảo trì định kỳ (F1.2.3).</summary>
 public class PreventiveWorkOrder : WorkOrder
 {
-    /// <summary>
-    /// Constructor tạo mới: Status = New, chưa có kỹ thuật viên.
-    /// </summary>
+    /// <summary>Tạo mới.</summary>
     public PreventiveWorkOrder(string id, string equipmentId, DateOnly createdDate, DateOnly dueDate, string scheduleId)
         : base(id, equipmentId, null, createdDate, dueDate, null, WorkOrderStatus.New, null)
     {
@@ -19,9 +15,7 @@ public class PreventiveWorkOrder : WorkOrder
         Validate();
     }
 
-    /// <summary>
-    /// Constructor đọc JSON: nhận đủ thuộc tính đã lưu (kể cả Status, usedParts).
-    /// </summary>
+    /// <summary>Đọc từ JSON.</summary>
     [JsonConstructor]
     internal PreventiveWorkOrder(string id, string equipmentId, string? technicianId, DateOnly createdDate,
         DateOnly dueDate, DateOnly? completedDate, WorkOrderStatus status,

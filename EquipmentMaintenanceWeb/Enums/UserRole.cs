@@ -1,8 +1,6 @@
 namespace EquipmentMaintenanceWeb.Enums;
 
-/// <summary>
-/// 3 tác nhân của hệ thống, dùng làm claim Role khi đăng nhập.
-/// </summary>
+/// <summary>3 vai trò đăng nhập.</summary>
 public enum UserRole
 {
     MaintenanceManager,

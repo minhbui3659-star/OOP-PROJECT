@@ -5,15 +5,10 @@ using EquipmentMaintenanceWeb.Interfaces;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Lịch bảo trì định kỳ (D2). Đóng vai Context của mẫu Strategy (QT-05).
-/// </summary>
+/// <summary>Lịch bảo trì (D2), Context của Strategy.</summary>
 public class MaintenanceSchedule : IEntity, IValidatable
 {
-    /// <summary>
-    /// Dùng cho cả tạo mới và đọc JSON (cùng danh sách tham số).
-    /// NextDueDate đầu tiên do ScheduleService tính bằng strategy.
-    /// </summary>
+    /// <summary>Tạo mới và đọc từ JSON.</summary>
     [JsonConstructor]
     public MaintenanceSchedule(string id, string equipmentId, ScheduleCycleType cycleType, int cycleValue, DateOnly nextDueDate)
     {
@@ -31,14 +26,12 @@ public class MaintenanceSchedule : IEntity, IValidatable
 
     public ScheduleCycleType CycleType { get; private set; }
 
-    /// <summary>Số ngày hoặc số giờ vận hành của một chu kỳ.</summary>
+    /// <summary>Số ngày hoặc số giờ.</summary>
     public int CycleValue { get; private set; }
 
     public DateOnly NextDueDate { get; private set; }
 
-    /// <summary>
-    /// QT-05: tính lại NextDueDate bằng strategy khớp kiểu chu kỳ của lịch.
-    /// </summary>
+    /// <summary>QT-05: tính lại NextDueDate.</summary>
     public void UpdateNextDueDate(IScheduleCalculationStrategy strategy, DateOnly completedDate, EquipmentAsset equipment)
     {
         ArgumentNullException.ThrowIfNull(strategy);
@@ -57,7 +50,6 @@ public class MaintenanceSchedule : IEntity, IValidatable
 
         var nextDueDate = strategy.CalculateNextDueDate(completedDate, CycleValue, equipment);
 
-        // Bất biến (4): NextDueDate mới không trước ngày hoàn thành lệnh.
         if (nextDueDate < completedDate)
         {
             throw new DomainValidationException("Ngày bảo trì kế tiếp không được trước ngày hoàn thành lệnh.");
@@ -66,9 +58,7 @@ public class MaintenanceSchedule : IEntity, IValidatable
         NextDueDate = nextDueDate;
     }
 
-    /// <summary>
-    /// F1.2.2: lịch đến hạn nếu NextDueDate ≤ today + daysAhead.
-    /// </summary>
+    /// <summary>F1.2.2: lịch đến hạn.</summary>
     public bool IsDue(DateOnly today, int daysAhead) => NextDueDate <= today.AddDays(daysAhead);
 
     public void Validate()

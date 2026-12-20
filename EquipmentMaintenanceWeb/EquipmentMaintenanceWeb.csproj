@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Kho dữ liệu JSON: chép ra thư mục chạy và thư mục publish -->
+    <!-- Chép file dữ liệu khi build và publish -->
     <Content Update="Data\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -4,14 +4,10 @@ using EquipmentMaintenanceWeb.Interfaces;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Phụ tùng tiêu hao (D5).
-/// </summary>
+/// <summary>Phụ tùng tiêu hao (D5).</summary>
 public class SparePart : IEntity, IValidatable
 {
-    /// <summary>
-    /// Dùng cho cả tạo mới và đọc JSON (cùng danh sách tham số).
-    /// </summary>
+    /// <summary>Tạo mới và đọc từ JSON.</summary>
     [JsonConstructor]
     public SparePart(string id, string name, decimal unitPrice, int stockQuantity, int minimumStockLevel, string supplierId)
     {
@@ -40,9 +36,7 @@ public class SparePart : IEntity, IValidatable
 
     public bool HasEnoughStock(int quantity) => quantity <= StockQuantity;
 
-    /// <summary>
-    /// QT-03: không xuất vượt tồn kho.
-    /// </summary>
+    /// <summary>QT-03: không xuất vượt tồn kho.</summary>
     public void DeductStock(int quantity)
     {
         if (quantity <= 0)
@@ -59,9 +53,7 @@ public class SparePart : IEntity, IValidatable
         StockQuantity -= quantity;
     }
 
-    /// <summary>
-    /// UC-06: nhập kho.
-    /// </summary>
+    /// <summary>UC-06: nhập kho.</summary>
     public void AddStock(int quantity)
     {
         if (quantity <= 0)
@@ -72,14 +64,10 @@ public class SparePart : IEntity, IValidatable
         StockQuantity += quantity;
     }
 
-    /// <summary>
-    /// F1.4.3: tồn kho dưới ngưỡng tối thiểu.
-    /// </summary>
+    /// <summary>F1.4.3: tồn kho thấp.</summary>
     public bool IsBelowMinimum() => StockQuantity < MinimumStockLevel;
 
-    /// <summary>
-    /// Sửa thông tin phụ tùng, không đổi StockQuantity.
-    /// </summary>
+    /// <summary>Không đổi tồn kho.</summary>
     public void UpdateDetails(string name, decimal unitPrice, int minimumStockLevel, string supplierId)
     {
         Name = name;

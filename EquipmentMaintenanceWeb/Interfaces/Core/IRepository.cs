@@ -1,9 +1,6 @@
 namespace EquipmentMaintenanceWeb.Interfaces;
 
-/// <summary>
-/// Hợp đồng truy cập kho dữ liệu D1..D6. Khai báo ở Tầng 3 (DIP):
-/// Tầng 4 (JsonRepository&lt;T&gt;) thực thi interface này và phụ thuộc ngược lên Tầng 3.
-/// </summary>
+/// <summary>Kho dữ liệu D1..D6.</summary>
 public interface IRepository<T> where T : class, IEntity
 {
     IReadOnlyList<T> GetAll();

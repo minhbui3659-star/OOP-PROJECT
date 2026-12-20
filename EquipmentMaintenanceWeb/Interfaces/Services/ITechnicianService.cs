@@ -2,9 +2,7 @@ using EquipmentMaintenanceWeb.Models;
 
 namespace EquipmentMaintenanceWeb.Interfaces;
 
-/// <summary>
-/// F1.1.2: thêm, sửa kỹ thuật viên.
-/// </summary>
+/// <summary>F1.1.2: thêm, sửa kỹ thuật viên.</summary>
 public interface ITechnicianService
 {
     IReadOnlyList<Technician> GetAll();

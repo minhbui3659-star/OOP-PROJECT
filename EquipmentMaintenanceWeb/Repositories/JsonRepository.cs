@@ -9,14 +9,10 @@ using Microsoft.Extensions.Options;
 
 namespace EquipmentMaintenanceWeb.Repositories;
 
-/// <summary>
-/// Tầng 4: lưu một kho dữ liệu (D1..D6, Locations, Suppliers) vào một file JSON.
-/// Thực thi IRepository&lt;T&gt; khai báo ở Tầng 3 (DIP).
-/// Mỗi lần đọc đều đọc lại file và trả về đối tượng mới, không giữ cache dùng chung.
-/// </summary>
+/// <summary>Đọc ghi dữ liệu bằng file JSON.</summary>
 public class JsonRepository<T> : IRepository<T> where T : class, IEntity
 {
-    /// <summary>Bảng tra tên file theo kiểu dữ liệu (SPEC §7).</summary>
+    /// <summary>Tên file theo kiểu dữ liệu.</summary>
     private static readonly IReadOnlyDictionary<Type, string> FileNames = new Dictionary<Type, string>
     {
         [typeof(EquipmentAsset)] = "EquipmentAssets.json",           // D1
@@ -29,9 +25,7 @@ public class JsonRepository<T> : IRepository<T> where T : class, IEntity
         [typeof(Supplier)] = "Suppliers.json",
     };
 
-    /// <summary>
-    /// Cấu hình JSON dùng chung (cả lớp giả InMemoryRepository trong project test cũng dùng).
-    /// </summary>
+    /// <summary>Cấu hình JSON dùng chung.</summary>
     public static JsonSerializerOptions SerializerOptions { get; } = new()
     {
         WriteIndented = true,
@@ -50,7 +44,6 @@ public class JsonRepository<T> : IRepository<T> where T : class, IEntity
             throw new InvalidOperationException($"Chưa khai báo file JSON cho kiểu {typeof(T).Name}.");
         }
 
-        // DataDirectory tương đối thì ghép với thư mục chứa file chạy; tuyệt đối thì giữ nguyên.
         var directory = Path.Combine(AppContext.BaseDirectory, options.Value.DataDirectory);
         Directory.CreateDirectory(directory);
         _filePath = Path.Combine(directory, fileName);
@@ -117,11 +110,7 @@ public class JsonRepository<T> : IRepository<T> where T : class, IEntity
         }
     }
 
-    /// <summary>
-    /// Đọc file và deserialize thành danh sách đối tượng mới. File chưa có → danh sách rỗng.
-    /// JsonException hoặc lỗi bất biến (constructor JSON gọi Validate()) được để đi lên.
-    /// Chỉ gọi bên trong lock.
-    /// </summary>
+    /// <summary>Chưa có file thì trả danh sách rỗng.</summary>
     private List<T> ReadAll()
     {
         if (!File.Exists(_filePath))
@@ -133,11 +122,7 @@ public class JsonRepository<T> : IRepository<T> where T : class, IEntity
         return JsonSerializer.Deserialize<List<T>>(json, SerializerOptions) ?? [];
     }
 
-    /// <summary>
-    /// Ghi cả danh sách ra file tạm rồi thay file thật, tránh hỏng file nếu ghi dở.
-    /// Khai báo kiểu List&lt;T&gt; để System.Text.Json ghi "$type" cho lớp con.
-    /// Chỉ gọi bên trong lock.
-    /// </summary>
+    /// <summary>Ghi ra file tạm rồi thay file thật.</summary>
     private void WriteAll(List<T> items)
     {
         var json = JsonSerializer.Serialize(items, SerializerOptions);

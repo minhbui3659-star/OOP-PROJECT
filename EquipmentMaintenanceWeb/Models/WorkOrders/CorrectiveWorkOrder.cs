@@ -4,14 +4,10 @@ using EquipmentMaintenanceWeb.Exceptions;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Lệnh sửa chữa, sinh tự động khi báo hỏng (QT-06). Không có Severity (Severity nằm ở BreakdownReport).
-/// </summary>
+/// <summary>Lệnh sửa chữa (QT-06).</summary>
 public class CorrectiveWorkOrder : WorkOrder
 {
-    /// <summary>
-    /// Constructor tạo mới: Status = New, chưa có kỹ thuật viên.
-    /// </summary>
+    /// <summary>Tạo mới.</summary>
     public CorrectiveWorkOrder(string id, string equipmentId, DateOnly createdDate, DateOnly dueDate, string breakdownReportId)
         : base(id, equipmentId, null, createdDate, dueDate, null, WorkOrderStatus.New, null)
     {
@@ -19,9 +15,7 @@ public class CorrectiveWorkOrder : WorkOrder
         Validate();
     }
 
-    /// <summary>
-    /// Constructor đọc JSON: nhận đủ thuộc tính đã lưu (kể cả Status, usedParts).
-    /// </summary>
+    /// <summary>Đọc từ JSON.</summary>
     [JsonConstructor]
     internal CorrectiveWorkOrder(string id, string equipmentId, string? technicianId, DateOnly createdDate,
         DateOnly dueDate, DateOnly? completedDate, WorkOrderStatus status,

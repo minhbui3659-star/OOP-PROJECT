@@ -1,9 +1,6 @@
 namespace EquipmentMaintenanceWeb.Enums;
 
-/// <summary>
-/// Trạng thái lệnh công việc (D3). QT-02: New → Assigned → InProgress → Completed,
-/// hoặc sang Cancelled từ New/Assigned.
-/// </summary>
+/// <summary>Trạng thái lệnh công việc (D3, QT-02).</summary>
 public enum WorkOrderStatus
 {
     New,

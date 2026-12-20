@@ -4,14 +4,10 @@ using EquipmentMaintenanceWeb.Interfaces;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Nhà cung cấp thiết bị và phụ tùng (kho phụ Suppliers.json).
-/// </summary>
+/// <summary>Nhà cung cấp.</summary>
 public class Supplier : IEntity, IValidatable
 {
-    /// <summary>
-    /// Dùng cho cả tạo mới và đọc JSON (cùng danh sách tham số).
-    /// </summary>
+    /// <summary>Tạo mới và đọc từ JSON.</summary>
     [JsonConstructor]
     public Supplier(string id, string name, string phoneNumber)
     {

@@ -4,14 +4,10 @@ using EquipmentMaintenanceWeb.Exceptions;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Thiết bị điện: thêm công suất (kW) và điện áp (V).
-/// </summary>
+/// <summary>Thiết bị điện.</summary>
 public class ElectricalEquipment : EquipmentAsset
 {
-    /// <summary>
-    /// Constructor tạo mới: Status = Active, kiểm tra ngày lắp đặt so với today.
-    /// </summary>
+    /// <summary>Tạo mới.</summary>
     public ElectricalEquipment(string id, string name, string locationId, string supplierId,
         DateOnly installedDate, int operatingHours, double averageDailyHours,
         double powerRatingKw, int voltageV, DateOnly today)
@@ -23,9 +19,7 @@ public class ElectricalEquipment : EquipmentAsset
         Validate();
     }
 
-    /// <summary>
-    /// Constructor đọc JSON: nhận đủ thuộc tính đã lưu (kể cả Status).
-    /// </summary>
+    /// <summary>Đọc từ JSON.</summary>
     [JsonConstructor]
     internal ElectricalEquipment(string id, string name, string locationId, string supplierId,
         DateOnly installedDate, EquipmentStatus status, int operatingHours, double averageDailyHours,

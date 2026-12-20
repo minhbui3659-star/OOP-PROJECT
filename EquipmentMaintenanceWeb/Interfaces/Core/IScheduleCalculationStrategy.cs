@@ -3,9 +3,7 @@ using EquipmentMaintenanceWeb.Models;
 
 namespace EquipmentMaintenanceWeb.Interfaces;
 
-/// <summary>
-/// QT-05 (Strategy): cách tính ngày bảo trì kế tiếp theo kiểu chu kỳ của lịch.
-/// </summary>
+/// <summary>QT-05 (Strategy): tính ngày bảo trì kế tiếp.</summary>
 public interface IScheduleCalculationStrategy
 {
     ScheduleCycleType CycleType { get; }

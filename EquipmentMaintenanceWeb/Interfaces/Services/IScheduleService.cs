@@ -3,9 +3,7 @@ using EquipmentMaintenanceWeb.Models;
 
 namespace EquipmentMaintenanceWeb.Interfaces;
 
-/// <summary>
-/// F1.2.x: lập lịch bảo trì (UC-02), tra cứu lịch đến hạn, sinh lệnh bảo trì từ lịch.
-/// </summary>
+/// <summary>F1.2.x (UC-02): lịch bảo trì.</summary>
 public interface IScheduleService
 {
     IReadOnlyList<MaintenanceSchedule> GetAll();

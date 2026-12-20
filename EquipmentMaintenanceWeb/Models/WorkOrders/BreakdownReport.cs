@@ -5,16 +5,12 @@ using EquipmentMaintenanceWeb.Interfaces;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Phiếu báo hỏng (D6), do nhân viên vận hành gửi (UC-03).
-/// </summary>
+/// <summary>Phiếu báo hỏng (D6, UC-03).</summary>
 public class BreakdownReport : IEntity, IValidatable
 {
     public const int MaxDescriptionLength = 500;
 
-    /// <summary>
-    /// Constructor tạo mới: thời điểm báo không được ở tương lai so với now (truyền vào).
-    /// </summary>
+    /// <summary>Tạo mới.</summary>
     public BreakdownReport(string id, string equipmentId, string reportedBy, DateTime reportedAt,
         string description, BreakdownSeverity severity, DateTime now)
         : this(id, equipmentId, reportedBy, reportedAt, description, severity)
@@ -25,9 +21,7 @@ public class BreakdownReport : IEntity, IValidatable
         }
     }
 
-    /// <summary>
-    /// Constructor đọc JSON: nhận đủ thuộc tính đã lưu.
-    /// </summary>
+    /// <summary>Đọc từ JSON.</summary>
     [JsonConstructor]
     internal BreakdownReport(string id, string equipmentId, string reportedBy, DateTime reportedAt,
         string description, BreakdownSeverity severity)

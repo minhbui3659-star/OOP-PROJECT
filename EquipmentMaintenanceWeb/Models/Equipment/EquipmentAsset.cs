@@ -5,18 +5,13 @@ using EquipmentMaintenanceWeb.Interfaces;
 
 namespace EquipmentMaintenanceWeb.Models;
 
-/// <summary>
-/// Thiết bị (D1). Lớp trừu tượng, có 2 lớp con: ElectricalEquipment, MechanicalEquipment.
-/// </summary>
+/// <summary>Thiết bị (D1).</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(ElectricalEquipment), "Electrical")]
 [JsonDerivedType(typeof(MechanicalEquipment), "Mechanical")]
 public abstract class EquipmentAsset : IEntity, IValidatable
 {
-    /// <summary>
-    /// Chỉ gán thuộc tính chung, KHÔNG gọi Validate(): lớp con gọi Validate() ở dòng cuối
-    /// constructor của mình, sau khi đã gán xong thuộc tính riêng.
-    /// </summary>
+    /// <summary>Không gọi Validate() ở đây, lớp con tự gọi.</summary>
     protected EquipmentAsset(string id, string name, string locationId, string supplierId,
         DateOnly installedDate, EquipmentStatus status, int operatingHours, double averageDailyHours)
     {
@@ -46,9 +41,7 @@ public abstract class EquipmentAsset : IEntity, IValidatable
 
     public double AverageDailyHours { get; private set; }
 
-    /// <summary>
-    /// QT-01: thiết bị đã thanh lý không được tạo lệnh mới, không được lập lịch mới.
-    /// </summary>
+    /// <summary>QT-01: chặn thiết bị đã thanh lý.</summary>
     public void EnsureMaintainable()
     {
         if (Status == EquipmentStatus.Decommissioned)
@@ -58,9 +51,7 @@ public abstract class EquipmentAsset : IEntity, IValidatable
         }
     }
 
-    /// <summary>
-    /// QT-08: thiết bị đang hỏng không nhận báo hỏng mới. Luôn gọi sau EnsureMaintainable().
-    /// </summary>
+    /// <summary>QT-08: chặn báo hỏng trùng.</summary>
     public void EnsureCanReportBreakdown()
     {
         if (Status == EquipmentStatus.Broken)
@@ -70,9 +61,7 @@ public abstract class EquipmentAsset : IEntity, IValidatable
         }
     }
 
-    /// <summary>
-    /// QT-06: báo hỏng thì thiết bị chuyển Active → Broken.
-    /// </summary>
+    /// <summary>QT-06: Active → Broken.</summary>
     public void MarkAsBroken()
     {
         if (Status != EquipmentStatus.Active)
@@ -84,9 +73,7 @@ public abstract class EquipmentAsset : IEntity, IValidatable
         Status = EquipmentStatus.Broken;
     }
 
-    /// <summary>
-    /// QT-07: hoàn thành hoặc hủy lệnh sửa chữa thì thiết bị chuyển Broken → Active. Chỉ nhận từ Broken.
-    /// </summary>
+    /// <summary>QT-07: Broken → Active.</summary>
     public void MarkAsActive()
     {
         if (Status != EquipmentStatus.Broken)
@@ -98,10 +85,7 @@ public abstract class EquipmentAsset : IEntity, IValidatable
         Status = EquipmentStatus.Active;
     }
 
-    /// <summary>
-    /// Thanh lý: Active hoặc Broken → Decommissioned (trạng thái cuối).
-    /// Việc chặn thanh lý khi còn lệnh mở do EquipmentService.Decommission làm.
-    /// </summary>
+    /// <summary>Thanh lý thiết bị.</summary>
     public void Decommission()
     {
         if (Status == EquipmentStatus.Decommissioned)
@@ -112,9 +96,7 @@ public abstract class EquipmentAsset : IEntity, IValidatable
         Status = EquipmentStatus.Decommissioned;
     }
 
-    /// <summary>
-    /// Sửa thông tin chung (không sửa InstalledDate và thông số riêng của lớp con), rồi kiểm tra bất biến.
-    /// </summary>
+    /// <summary>Sửa thông tin chung.</summary>
     public void UpdateDetails(string name, string locationId, string supplierId, double averageDailyHours)
     {
         Name = name;
@@ -124,9 +106,7 @@ public abstract class EquipmentAsset : IEntity, IValidatable
         Validate();
     }
 
-    /// <summary>
-    /// Cập nhật tổng giờ vận hành: chỉ cho tăng hoặc giữ nguyên.
-    /// </summary>
+    /// <summary>Giờ vận hành chỉ tăng, không giảm.</summary>
     public void UpdateOperatingHours(int hours)
     {
         if (hours < OperatingHours)
@@ -138,14 +118,10 @@ public abstract class EquipmentAsset : IEntity, IValidatable
         OperatingHours = hours;
     }
 
-    /// <summary>
-    /// Mô tả kỹ thuật ngắn, hiển thị trên danh sách (đa hình).
-    /// </summary>
+    /// <summary>Thông số kỹ thuật ngắn.</summary>
     public abstract string GetTechnicalSummary();
 
-    /// <summary>
-    /// Bất biến chung (1), (2), (3), (6). Bất biến (4) kiểm tra riêng ở constructor tạo mới.
-    /// </summary>
+    /// <summary>Kiểm tra thông tin chung.</summary>
     public virtual void Validate()
     {
         if (string.IsNullOrWhiteSpace(Id))
@@ -184,9 +160,7 @@ public abstract class EquipmentAsset : IEntity, IValidatable
         }
     }
 
-    /// <summary>
-    /// Bất biến (4): ngày lắp đặt không sau hôm nay. Chỉ gọi ở constructor tạo mới của lớp con.
-    /// </summary>
+    /// <summary>Ngày lắp đặt không sau hôm nay.</summary>
     protected void EnsureInstalledDateNotInFuture(DateOnly today)
     {
         if (InstalledDate > today)

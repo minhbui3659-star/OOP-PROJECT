@@ -2,9 +2,7 @@ using EquipmentMaintenanceWeb.Models;
 
 namespace EquipmentMaintenanceWeb.Interfaces;
 
-/// <summary>
-/// F1.4.x: thêm, sửa phụ tùng, nhập kho (UC-06), cảnh báo tồn kho thấp.
-/// </summary>
+/// <summary>F1.4.x (UC-06): kho phụ tùng.</summary>
 public interface ISparePartService
 {
     IReadOnlyList<SparePart> GetAll();
