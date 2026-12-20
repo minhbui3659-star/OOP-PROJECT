@@ -1,0 +1,31 @@
+@model TechnicianFormViewModel
+@{
+    var isEdit = (bool)ViewBag.IsEdit;
+    ViewData["Title"] = isEdit ? "Sửa kỹ thuật viên" : "Thêm kỹ thuật viên";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="panel form-panel">
+    <partial name="_FormErrors" />
+    <form method="post">
+        <div class="mb-3">
+            <label asp-for="Id" class="form-label"></label>
+            <input asp-for="Id" class="form-control" readonly="@isEdit" />
+            <span asp-validation-for="Id"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Specialty" class="form-label"></label>
+            <input asp-for="Specialty" class="form-control" />
+            <span asp-validation-for="Specialty"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

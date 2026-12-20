@@ -1,0 +1,51 @@
+@model SparePartFormViewModel
+@{
+    var isEdit = (bool)ViewBag.IsEdit;
+    ViewData["Title"] = isEdit ? "Sửa phụ tùng" : "Thêm phụ tùng";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="panel form-panel">
+    <partial name="_FormErrors" />
+    <form method="post">
+        <div class="mb-3">
+            <label asp-for="Id" class="form-label"></label>
+            <input asp-for="Id" class="form-control" readonly="@isEdit" />
+            <span asp-validation-for="Id"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="UnitPrice" class="form-label"></label>
+            <input asp-for="UnitPrice" class="form-control" type="number" step="any" />
+            <span asp-validation-for="UnitPrice"></span>
+        </div>
+        @if (!isEdit)
+        {
+        <div class="mb-3">
+            <label asp-for="StockQuantity" class="form-label"></label>
+            <input asp-for="StockQuantity" class="form-control" />
+            <span asp-validation-for="StockQuantity"></span>
+        </div>
+        }
+        <div class="mb-3">
+            <label asp-for="MinimumStockLevel" class="form-label"></label>
+            <input asp-for="MinimumStockLevel" class="form-control" />
+            <span asp-validation-for="MinimumStockLevel"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="SupplierId" class="form-label"></label>
+            <select asp-for="SupplierId" asp-items="ViewBag.Suppliers" class="form-select">
+                <option value="">-- Chọn nhà cung cấp --</option>
+            </select>
+            <span asp-validation-for="SupplierId"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

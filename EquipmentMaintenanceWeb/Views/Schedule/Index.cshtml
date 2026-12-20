@@ -1,0 +1,9 @@
+@model IReadOnlyList<MaintenanceSchedule>
+@{
+    ViewData["Title"] = "Lịch bảo trì";
+}
+<div class="page-header">
+    <h1>@ViewData["Title"]</h1>
+    <a class="btn btn-primary" asp-action="Create">Lập lịch</a>
+</div>
+<partial name="_ScheduleTable" />

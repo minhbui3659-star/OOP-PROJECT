@@ -1,4 +1,4 @@
-namespace EquipmentMaintenanceWeb.Models;
+namespace EquipmentMaintenanceWeb.ViewModels;
 
 public class ErrorViewModel
 {

@@ -1,0 +1,38 @@
+@model ScheduleFormViewModel
+@{
+    ViewData["Title"] = "Lập lịch bảo trì";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="panel form-panel">
+    <partial name="_FormErrors" />
+    <form method="post">
+        <div class="mb-3">
+            <label asp-for="EquipmentId" class="form-label"></label>
+            <select asp-for="EquipmentId" asp-items="ViewBag.Equipments" class="form-select">
+                <option value="">-- Chọn thiết bị --</option>
+            </select>
+            <span asp-validation-for="EquipmentId"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="CycleType" class="form-label"></label>
+            <select asp-for="CycleType" class="form-select">
+                @foreach (var value in Enum.GetValues<ScheduleCycleType>())
+                {
+                    <option value="@value">@DisplayText.Label(value)</option>
+                }
+            </select>
+            <span asp-validation-for="CycleType"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="CycleValue" class="form-label"></label>
+            <input asp-for="CycleValue" class="form-control" />
+            <div class="form-text">Theo ngày: tối đa 3650 ngày. Theo giờ vận hành: tối đa 100.000 giờ.</div>
+            <span asp-validation-for="CycleValue"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Lập lịch</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,89 @@
+@model EquipmentFormViewModel
+@{
+    var isEdit = (bool)ViewBag.IsEdit;
+    ViewData["Title"] = isEdit ? "Sửa thiết bị" : "Thêm thiết bị";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="panel form-panel">
+    <partial name="_FormErrors" />
+    <form method="post">
+        <div class="mb-3">
+            <label asp-for="Id" class="form-label"></label>
+            <input asp-for="Id" class="form-control" readonly="@isEdit" />
+            <span asp-validation-for="Id"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="AssetType" />
+        }
+        else
+        {
+            <div class="mb-3">
+                <label asp-for="AssetType" class="form-label"></label>
+                <select asp-for="AssetType" class="form-select">
+                    <option value="Electrical">Thiết bị điện</option>
+                    <option value="Mechanical">Thiết bị cơ khí</option>
+                </select>
+                <span asp-validation-for="AssetType"></span>
+            </div>
+        }
+        <div data-show-when="AssetType=Electrical">
+        <div class="mb-3">
+            <label asp-for="PowerRatingKw" class="form-label"></label>
+            <input asp-for="PowerRatingKw" class="form-control" type="number" step="any" readonly="@isEdit" />
+            <span asp-validation-for="PowerRatingKw"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="VoltageV" class="form-label"></label>
+            <input asp-for="VoltageV" class="form-control" readonly="@isEdit" />
+            <span asp-validation-for="VoltageV"></span>
+        </div>
+        </div>
+        <div data-show-when="AssetType=Mechanical">
+        <div class="mb-3">
+            <label asp-for="LoadCapacityKg" class="form-label"></label>
+            <input asp-for="LoadCapacityKg" class="form-control" type="number" step="any" readonly="@isEdit" />
+            <span asp-validation-for="LoadCapacityKg"></span>
+        </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="LocationId" class="form-label"></label>
+            <select asp-for="LocationId" asp-items="ViewBag.Locations" class="form-select">
+                <option value="">-- Chọn vị trí --</option>
+            </select>
+            <span asp-validation-for="LocationId"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="SupplierId" class="form-label"></label>
+            <select asp-for="SupplierId" asp-items="ViewBag.Suppliers" class="form-select">
+                <option value="">-- Chọn nhà cung cấp --</option>
+            </select>
+            <span asp-validation-for="SupplierId"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="InstalledDate" class="form-label"></label>
+            <input asp-for="InstalledDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" readonly="@isEdit" />
+            <span asp-validation-for="InstalledDate"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="OperatingHours" class="form-label"></label>
+            <input asp-for="OperatingHours" class="form-control" />
+            <span asp-validation-for="OperatingHours"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="AverageDailyHours" class="form-label"></label>
+            <input asp-for="AverageDailyHours" class="form-control" type="number" step="any" />
+            <span asp-validation-for="AverageDailyHours"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

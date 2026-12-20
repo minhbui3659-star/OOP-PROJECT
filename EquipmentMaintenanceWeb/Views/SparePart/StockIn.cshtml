@@ -1,0 +1,23 @@
+@model StockInViewModel
+@{
+    var part = (SparePart)ViewBag.Part;
+    ViewData["Title"] = "Nhập kho";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="panel form-panel">
+    <p>@part.Id - @part.Name, tồn kho hiện tại: <strong>@part.StockQuantity</strong></p>
+    <partial name="_FormErrors" />
+    <form method="post">
+        <input type="hidden" asp-for="SparePartId" />
+        <div class="mb-3">
+            <label asp-for="Quantity" class="form-label"></label>
+            <input asp-for="Quantity" class="form-control" />
+            <span asp-validation-for="Quantity"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Nhập kho</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

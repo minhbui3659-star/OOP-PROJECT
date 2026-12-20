@@ -1,8 +1,21 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Trang chủ";
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="page-header"><h1>Công việc</h1></div>
+<div class="list-group form-panel">
+    @if (User.IsInRole("MaintenanceManager"))
+    {
+        <a class="list-group-item list-group-item-action" asp-controller="WorkOrder" asp-action="Index">Giao và theo dõi lệnh công việc</a>
+        <a class="list-group-item list-group-item-action" asp-controller="Schedule" asp-action="Due">Xem lịch bảo trì đến hạn</a>
+        <a class="list-group-item list-group-item-action" asp-controller="SparePart" asp-action="LowStock">Xem phụ tùng tồn kho thấp</a>
+        <a class="list-group-item list-group-item-action" asp-controller="Equipment" asp-action="Index">Quản lý thiết bị</a>
+    }
+    @if (User.IsInRole("Technician"))
+    {
+        <a class="list-group-item list-group-item-action" asp-controller="WorkOrder" asp-action="Index">Xem lệnh được giao</a>
+    }
+    @if (User.IsInRole("Operator"))
+    {
+        <a class="list-group-item list-group-item-action" asp-controller="Breakdown" asp-action="ReportBreakdown">Báo hỏng thiết bị</a>
+    }
 </div>

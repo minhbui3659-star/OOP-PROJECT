@@ -1,50 +1,105 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using System.Security.Claims
+@{
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+    var roleName = Enum.TryParse<UserRole>(User.FindFirstValue(ClaimTypes.Role), out var role) ? DisplayText.Label(role) : "";
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - EquipmentMaintenanceWeb</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - Quản lý bảo trì thiết bị</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/EquipmentMaintenanceWeb.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">EquipmentMaintenanceWeb</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar mb-4">
+        <div class="container-xl">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">Bảo trì thiết bị</a>
+            @if (isLoggedIn)
+            {
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu"
+                        aria-controls="mainMenu" aria-expanded="false" aria-label="Mở menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="mainMenu">
+                    <ul class="navbar-nav me-auto">
+                        @if (User.IsInRole("MaintenanceManager"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Danh mục</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Equipment" asp-action="Index">Thiết bị</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Technician" asp-action="Index">Kỹ thuật viên</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Location" asp-action="Index">Vị trí</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Supplier" asp-action="Index">Nhà cung cấp</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Lịch bảo trì</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Schedule" asp-action="Index">Tất cả lịch</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Schedule" asp-action="Due">Lịch đến hạn</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Breakdown" asp-action="Index">Phiếu báo hỏng</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="WorkOrder" asp-action="Index">Lệnh công việc</a></li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Kho phụ tùng</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="SparePart" asp-action="Index">Danh sách phụ tùng</a></li>
+                                    <li><a class="dropdown-item" asp-controller="SparePart" asp-action="LowStock">Tồn kho thấp</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Báo cáo</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Report" asp-action="MostFailedEquipment">Thiết bị hỏng nhiều</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Report" asp-action="MonthlySparePartCost">Chi phí phụ tùng</a></li>
+                                </ul>
+                            </li>
+                        }
+                        @if (User.IsInRole("Technician"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="WorkOrder" asp-action="Index">Lệnh của tôi</a></li>
+                        }
+                        @if (User.IsInRole("Operator"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Breakdown" asp-action="ReportBreakdown">Báo hỏng</a></li>
+                        }
                     </ul>
+                    <div class="d-flex align-items-center text-white">
+                        <span class="me-3 small">@roleName@(User.Identity!.Name != roleName ? $": {User.Identity.Name}" : "")</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-light">Đăng xuất</button>
+                        </form>
+                    </div>
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - EquipmentMaintenanceWeb - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            }
         </div>
-    </footer>
+    </nav>
+
+    <main class="container-xl pb-4">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success alert-dismissible" role="alert">
+                @success
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger alert-dismissible" role="alert">
+                @error
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

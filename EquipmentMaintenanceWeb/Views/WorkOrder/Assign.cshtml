@@ -1,0 +1,30 @@
+@model AssignWorkOrderViewModel
+@{
+    var workOrder = (WorkOrder)ViewBag.WorkOrder;
+    var equipments = (Dictionary<string, string>)ViewBag.EquipmentNames;
+    ViewData["Title"] = $"Giao lệnh {workOrder.Id}";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="panel form-panel">
+    <p>
+        @workOrder.GetOrderTypeName() - @equipments.GetValueOrDefault(workOrder.EquipmentId, workOrder.EquipmentId),
+        hạn @workOrder.DueDate.ToString("dd/MM/yyyy")
+        <span class="badge @DisplayText.Badge(workOrder.Status)">@DisplayText.Label(workOrder.Status)</span>
+    </p>
+    <partial name="_FormErrors" />
+    <form method="post">
+        <input type="hidden" asp-for="WorkOrderId" />
+        <div class="mb-3">
+            <label asp-for="TechnicianId" class="form-label"></label>
+            <select asp-for="TechnicianId" asp-items="ViewBag.Technicians" class="form-select">
+                <option value="">-- Chọn kỹ thuật viên --</option>
+            </select>
+            <span asp-validation-for="TechnicianId"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Giao lệnh</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,18 +1,64 @@
+using EquipmentMaintenanceWeb.Interfaces;
+using EquipmentMaintenanceWeb.Options;
+using EquipmentMaintenanceWeb.Repositories;
+using EquipmentMaintenanceWeb.Services;
+using EquipmentMaintenanceWeb.Services.Strategies;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc.Authorization;
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.Configure<MaintenanceOptions>(builder.Configuration.GetSection(MaintenanceOptions.SectionName));
+
+// Tầng 4
+builder.Services.AddSingleton(typeof(IRepository<>), typeof(JsonRepository<>));
+
+// Tầng 3
+builder.Services.AddSingleton<IScheduleCalculationStrategy, CalendarDaysStrategy>();
+builder.Services.AddSingleton<IScheduleCalculationStrategy, OperatingHoursStrategy>();
+builder.Services.AddScoped<IEquipmentService, EquipmentService>();
+builder.Services.AddScoped<ITechnicianService, TechnicianService>();
+builder.Services.AddScoped<ICatalogService, CatalogService>();
+builder.Services.AddScoped<IScheduleService, ScheduleService>();
+builder.Services.AddScoped<IBreakdownService, BreakdownService>();
+builder.Services.AddScoped<IWorkOrderService, WorkOrderService>();
+builder.Services.AddScoped<ISparePartService, SparePartService>();
+builder.Services.AddScoped<IReportService, ReportService>();
+
+// Đăng nhập
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
+{
+    o.LoginPath = "/Account/Login";
+    o.AccessDeniedPath = "/Account/AccessDenied";
+});
+builder.Services.AddAuthorization();
+
+builder.Services.AddControllersWithViews(o =>
+{
+    o.Filters.Add(new AuthorizeFilter());
+
+    var messages = o.ModelBindingMessageProvider;
+    messages.SetValueMustNotBeNullAccessor(_ => "Không được để trống.");
+    messages.SetValueMustBeANumberAccessor(_ => "Phải nhập số.");
+    messages.SetAttemptedValueIsInvalidAccessor((value, _) => $"Giá trị '{value}' không hợp lệ.");
+    messages.SetValueIsInvalidAccessor(value => $"Giá trị '{value}' không hợp lệ.");
+});
 
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
 }
 
-app.UseHttpsRedirection();
-app.UseRouting();
+// Số thập phân dùng dấu chấm
+app.UseRequestLocalization(new RequestLocalizationOptions()
+    .SetDefaultCulture("en-US")
+    .AddSupportedCultures("en-US")
+    .AddSupportedUICultures("en-US"));
 
+app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

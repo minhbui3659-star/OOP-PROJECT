@@ -1,0 +1,68 @@
+@model CompleteWorkOrderViewModel
+@{
+    var workOrder = (WorkOrder)ViewBag.WorkOrder;
+    var equipments = (Dictionary<string, string>)ViewBag.EquipmentNames;
+    var partOptions = (List<SelectListItem>)ViewBag.Parts;
+    ViewData["Title"] = $"Hoàn thành lệnh {workOrder.Id}";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="panel form-panel">
+    <p>
+        @workOrder.GetOrderTypeName() - @equipments.GetValueOrDefault(workOrder.EquipmentId, workOrder.EquipmentId)
+        <span class="badge @DisplayText.Badge(workOrder.Status)">@DisplayText.Label(workOrder.Status)</span>
+    </p>
+    <partial name="_FormErrors" />
+    <form method="post">
+        <input type="hidden" asp-for="WorkOrderId" />
+        <table class="table table-bordered align-middle">
+            <thead><tr><th>Phụ tùng</th><th>Số lượng</th><th></th></tr></thead>
+            <tbody id="partLines">
+                @for (var i = 0; i < Model.Lines.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            <select asp-for="Lines[i].SparePartId" asp-items="partOptions" id="" aria-label="Phụ tùng" class="form-select">
+                                <option value="">-- Chọn phụ tùng --</option>
+                            </select>
+                            <span asp-validation-for="Lines[i].SparePartId"></span>
+                        </td>
+                        <td>
+                            <input asp-for="Lines[i].Quantity" id="" aria-label="Số lượng" class="form-control" />
+                            <span asp-validation-for="Lines[i].Quantity"></span>
+                        </td>
+                        <td class="actions"><button type="button" class="btn btn-sm btn-outline-secondary remove-line">Xóa</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" id="addPartLine" class="btn btn-sm btn-outline-secondary mb-3">Thêm phụ tùng</button>
+        <div>
+            <button type="submit" class="btn btn-primary">Hoàn thành lệnh</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@workOrder.Id">Quay lại</a>
+        </div>
+    </form>
+</div>
+<template id="partLineTemplate">
+    <tr>
+        <td>
+            <select name="Lines[0].SparePartId" aria-label="Phụ tùng" class="form-select" data-val="true" data-val-required="Hãy chọn phụ tùng.">
+                <option value="">-- Chọn phụ tùng --</option>
+                @foreach (var option in partOptions)
+                {
+                    <option value="@option.Value">@option.Text</option>
+                }
+            </select>
+            <span data-valmsg-for="Lines[0].SparePartId" data-valmsg-replace="true"></span>
+        </td>
+        <td>
+            <input name="Lines[0].Quantity" type="number" value="1" aria-label="Số lượng" class="form-control" data-val="true"
+                   data-val-required="Hãy nhập số lượng." data-val-range="Số lượng từ 1 đến 100.000."
+                   data-val-range-min="1" data-val-range-max="100000" />
+            <span data-valmsg-for="Lines[0].Quantity" data-valmsg-replace="true"></span>
+        </td>
+        <td class="actions"><button type="button" class="btn btn-sm btn-outline-secondary remove-line">Xóa</button></td>
+    </tr>
+</template>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

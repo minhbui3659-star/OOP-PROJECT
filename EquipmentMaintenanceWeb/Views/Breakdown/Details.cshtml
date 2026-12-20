@@ -1,0 +1,36 @@
+@model BreakdownReport
+@{
+    ViewData["Title"] = $"Phiếu báo hỏng {Model.Id}";
+    var equipments = (Dictionary<string, string>)ViewBag.EquipmentNames;
+    var workOrderId = (string?)ViewBag.WorkOrderId;
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="panel form-panel">
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Thiết bị</dt><dd class="col-sm-8">@Model.EquipmentId - @equipments.GetValueOrDefault(Model.EquipmentId, "")</dd>
+        <dt class="col-sm-4">Người báo</dt><dd class="col-sm-8">@Model.ReportedBy</dd>
+        <dt class="col-sm-4">Thời điểm</dt><dd class="col-sm-8">@Model.ReportedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+        <dt class="col-sm-4">Mức độ</dt>
+        <dd class="col-sm-8"><span class="badge @DisplayText.Badge(Model.Severity)">@DisplayText.Label(Model.Severity)</span></dd>
+        <dt class="col-sm-4">Mô tả</dt><dd class="col-sm-8">@Model.Description</dd>
+        <dt class="col-sm-4">Lệnh sửa chữa</dt>
+        <dd class="col-sm-8">
+            @if (workOrderId != null && User.IsInRole("MaintenanceManager"))
+            {
+                <a asp-controller="WorkOrder" asp-action="Details" asp-route-id="@workOrderId">@workOrderId</a>
+            }
+            else
+            {
+                @(workOrderId ?? "Chưa có")
+            }
+        </dd>
+    </dl>
+</div>
+@if (User.IsInRole("MaintenanceManager"))
+{
+    <a class="btn btn-outline-secondary mt-3" asp-action="Index">Quay lại</a>
+}
+else
+{
+    <a class="btn btn-outline-secondary mt-3" asp-action="ReportBreakdown">Báo hỏng khác</a>
+}

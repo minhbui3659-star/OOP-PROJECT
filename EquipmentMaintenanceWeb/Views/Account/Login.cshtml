@@ -1,0 +1,37 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<div class="panel login-panel">
+    <h1 class="h4 mb-3">Đăng nhập</h1>
+    <partial name="_FormErrors" />
+    <form asp-action="Login" method="post">
+        <div class="mb-3">
+            <label asp-for="Role" class="form-label"></label>
+            <select asp-for="Role" class="form-select">
+                <option value="">-- Chọn vai trò --</option>
+                @foreach (var role in Enum.GetValues<UserRole>())
+                {
+                    <option value="@role">@DisplayText.Label(role)</option>
+                }
+            </select>
+            <span asp-validation-for="Role"></span>
+        </div>
+        <div class="mb-3 d-none" data-show-when="Role=Technician">
+            <label asp-for="TechnicianId" class="form-label"></label>
+            <select asp-for="TechnicianId" asp-items="ViewBag.Technicians" class="form-select">
+                <option value="">-- Chọn kỹ thuật viên --</option>
+            </select>
+            <span asp-validation-for="TechnicianId"></span>
+        </div>
+        <div class="mb-3 d-none" data-show-when="Role=Operator">
+            <label asp-for="DisplayName" class="form-label"></label>
+            <input asp-for="DisplayName" class="form-control" />
+            <span asp-validation-for="DisplayName"></span>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

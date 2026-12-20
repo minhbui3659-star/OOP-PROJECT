@@ -1,0 +1,28 @@
+@model WorkOrder
+@if (User.IsInRole("MaintenanceManager"))
+{
+    @if (Model.Status == WorkOrderStatus.New)
+    {
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Assign" asp-route-id="@Model.Id">Giao lệnh</a>
+    }
+    @if (Model.Status is WorkOrderStatus.New or WorkOrderStatus.Assigned)
+    {
+        <form class="d-inline" asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+              data-confirm="Hủy lệnh @Model.Id? Không thể hoàn tác.">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Hủy lệnh</button>
+        </form>
+    }
+}
+@if (User.IsInRole("Technician"))
+{
+    @if (Model.Status == WorkOrderStatus.Assigned)
+    {
+        <form class="d-inline" asp-action="Start" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Bắt đầu</button>
+        </form>
+    }
+    @if (Model.Status == WorkOrderStatus.InProgress)
+    {
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Complete" asp-route-id="@Model.Id">Hoàn thành</a>
+    }
+}

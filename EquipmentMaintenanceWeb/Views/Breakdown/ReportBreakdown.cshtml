@@ -1,0 +1,42 @@
+@model ReportBreakdownViewModel
+@{
+    ViewData["Title"] = "Báo hỏng thiết bị";
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="panel form-panel">
+    <partial name="_FormErrors" />
+    <form method="post">
+        <div class="mb-3">
+            <label asp-for="EquipmentId" class="form-label"></label>
+            <select asp-for="EquipmentId" asp-items="ViewBag.Equipments" class="form-select">
+                <option value="">-- Chọn thiết bị --</option>
+            </select>
+            <span asp-validation-for="EquipmentId"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ReportedBy" class="form-label"></label>
+            <input asp-for="ReportedBy" class="form-control" />
+            <span asp-validation-for="ReportedBy"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Severity" class="form-label"></label>
+            <select asp-for="Severity" class="form-select">
+                @foreach (var value in Enum.GetValues<BreakdownSeverity>())
+                {
+                    <option value="@value">@DisplayText.Label(value)</option>
+                }
+            </select>
+            <span asp-validation-for="Severity"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Gửi phiếu</button>
+        <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

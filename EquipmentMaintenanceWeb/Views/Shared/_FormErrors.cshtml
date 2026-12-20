@@ -1,0 +1,10 @@
+@if (ViewData.ModelState.TryGetValue("", out var entry) && entry.Errors.Count > 0)
+{
+    <div class="alert alert-danger alert-dismissible" role="alert">
+        @foreach (var error in entry.Errors)
+        {
+            <div>@error.ErrorMessage</div>
+        }
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}

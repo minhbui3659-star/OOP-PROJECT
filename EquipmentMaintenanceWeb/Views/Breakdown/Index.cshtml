@@ -1,0 +1,27 @@
+@model IReadOnlyList<BreakdownReport>
+@{
+    ViewData["Title"] = "Phiếu báo hỏng";
+    var equipments = (Dictionary<string, string>)ViewBag.EquipmentNames;
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1></div>
+<div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+        <thead><tr><th>Mã phiếu</th><th>Thiết bị</th><th>Người báo</th><th>Thời điểm</th><th>Mức độ</th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.OrderByDescending(r => r.ReportedAt))
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@item.Id">@item.Id</a></td>
+                    <td>@item.EquipmentId - @equipments.GetValueOrDefault(item.EquipmentId, "")</td>
+                    <td>@item.ReportedBy</td>
+                    <td>@item.ReportedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><span class="badge @DisplayText.Badge(item.Severity)">@DisplayText.Label(item.Severity)</span></td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="5" class="text-muted">Chưa có phiếu nào.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
