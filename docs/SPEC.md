@@ -1,6 +1,6 @@
 # SPEC — EquipmentMaintenanceWeb
 
-Đặc tả kỹ thuật, nguồn chân lý duy nhất cho Giai đoạn 3–4. Khớp với thiết kế đã duyệt ngày 19/12/2026 (Bước 1–13) và báo cáo Word. Mọi tên trong tệp này là tên chính xác phải dùng trong code. Các sơ đồ Mermaid đã duyệt nằm trong `docs/diagrams/` (trong gói bàn giao: `handoff/docs/diagrams/`) (H3.1 Package, H3.2 Class, H3.3–H3.4 Sequence, H3.5 State, H4.1 Strategy, H4.2 Factory Method).
+Đặc tả kỹ thuật, nguồn chân lý duy nhất cho Giai đoạn 3–4. Khớp với thiết kế đã duyệt ngày 19/12/2026 (Bước 1–13) và báo cáo Word. Mọi tên trong tệp này là tên chính xác phải dùng trong code. Các sơ đồ đã duyệt nằm trong `docs/diagrams/` (danh sách trong `docs/diagrams/README.md`): Hình 10 Package, Hình 11 Class, Hình 12–13 Sequence, Hình 14 State, Hình 15 Strategy, Hình 16 Factory Method; mã nguồn vẽ ở `docs/diagrams/src/`.
 
 Mục lục: 1 Phạm vi · 2 Cây thư mục · 3 Truy vết BFD ↔ Controller ↔ Service · 4 Models · 5 Enums, Exceptions, Interfaces, Options · 6 Quy tắc nghiệp vụ · 7 Repository và JSON · 8 Phân quyền · 9 Giao dịch UC-03, UC-05 · 10 Design Pattern · 11 Dữ liệu mẫu · 12 Unit Test · 13 Đóng gói
 
@@ -645,7 +645,7 @@ Action POST không có form riêng (Start, Cancel, Decommission, GenerateWorkOrd
 
 Mọi kiểm tra (bước 3–7) chạy xong trước khi ghi (bước 8).
 
-Sơ đồ tuần tự: `H3.3_Sequence_UC03_BaoHong.mmd`.
+Sơ đồ tuần tự: `Hinh12_Sequence_UC03` (nguồn `src/seq_UC03.mmd`).
 
 ### 9.2 UC-05 Hoàn thành lệnh (`WorkOrderService.CompleteWorkOrder`)
 
@@ -666,7 +666,7 @@ Sơ đồ tuần tự: `H3.3_Sequence_UC03_BaoHong.mmd`.
 
 Vì `JsonRepository<T>` trả đối tượng mới ở mỗi lần đọc, ngoại lệ ở bất kỳ bước nào từ 2 đến 10 đều không làm đổi file JSON nào. Câu `switch` theo kiểu lệnh ở bước 10 là hạn chế đã ghi nhận (thêm loại lệnh thứ ba phải sửa chỗ này).
 
-Sơ đồ tuần tự: `H3.4_Sequence_UC05_HoanThanhLenh.mmd`. Sơ đồ trạng thái: `H3.5_State_WorkOrder.mmd`.
+Sơ đồ tuần tự: `Hinh13_Sequence_UC05` (nguồn `src/seq_UC05.mmd`). Sơ đồ trạng thái: `Hinh14_State`.
 
 ---
 
@@ -683,7 +683,7 @@ Sơ đồ tuần tự: `H3.4_Sequence_UC05_HoanThanhLenh.mmd`. Sơ đồ trạng
 
 Bài mở rộng C12 (làm trước mặt giảng viên, **không làm sẵn**): thêm `ByCalendarMonths` vào `ScheduleCycleType`; tạo `CalendarMonthsStrategy` (`completedDate.AddMonths(cycleValue)`); thêm một dòng đăng ký Singleton trong Program.cs; viết UT-15 (lịch 3 tháng, hoàn thành 31/01 → 30/04). Không sửa `MaintenanceSchedule`, `WorkOrderService`, `ScheduleService` hay hai strategy cũ.
 
-Sơ đồ: `H4.1_Strategy.mmd`.
+Sơ đồ: `Hinh15_Strategy`.
 
 ### 10.2 Factory Method chuẩn GoF (nhóm Khởi tạo)
 
@@ -713,7 +713,7 @@ public abstract class WorkOrderCreator
 - `CorrectiveWorkOrderCreator.CreateWorkOrder`: `new CorrectiveWorkOrder(newId, equipmentId, today, today.AddDays(GetDueDays(report.Severity)), report.Id)`; `private static int GetDueDays(BreakdownSeverity)`: Critical 1, High 2, Medium 3, Low 7.
 - Creator giữ dữ liệu của đúng một lần tạo lệnh nên Service `new` Creator, **không** đăng ký DI. Repository, Service, Strategy vẫn qua DI.
 
-Sơ đồ: `H4.2_FactoryMethod.mmd`.
+Sơ đồ: `Hinh16_FactoryMethod`.
 
 ---
 

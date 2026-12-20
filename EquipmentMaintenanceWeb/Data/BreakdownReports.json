@@ -1,0 +1,50 @@
+[
+  {
+    "Id": "BR-001",
+    "EquipmentId": "EQ-05",
+    "ReportedBy": "Đỗ Văn Tài (ca 1)",
+    "ReportedAt": "2026-08-10T08:20:00",
+    "Description": "Bơm rò nước ở cổ trục, lưu lượng giảm.",
+    "Severity": "High"
+  },
+  {
+    "Id": "BR-002",
+    "EquipmentId": "EQ-05",
+    "ReportedBy": "Ngô Thị Lan (ca 2)",
+    "ReportedAt": "2026-10-19T14:45:00",
+    "Description": "Bơm rung mạnh, có tiếng kêu ở ổ trục.",
+    "Severity": "Medium"
+  },
+  {
+    "Id": "BR-003",
+    "EquipmentId": "EQ-10",
+    "ReportedBy": "Bùi Văn Sơn (kho)",
+    "ReportedAt": "2026-12-17T09:10:00",
+    "Description": "Xích kéo bị giật, nâng hàng chậm.",
+    "Severity": "Low"
+  },
+  {
+    "Id": "BR-004",
+    "EquipmentId": "EQ-02",
+    "ReportedBy": "Ngô Thị Lan (ca 2)",
+    "ReportedAt": "2026-12-18T07:50:00",
+    "Description": "Băng tải tự dừng sau vài phút chạy.",
+    "Severity": "Medium"
+  },
+  {
+    "Id": "BR-005",
+    "EquipmentId": "EQ-05",
+    "ReportedBy": "Đỗ Văn Tài (ca 1)",
+    "ReportedAt": "2026-12-18T10:30:00",
+    "Description": "Động cơ bơm quá nóng, nhảy rơ le nhiệt.",
+    "Severity": "High"
+  },
+  {
+    "Id": "BR-006",
+    "EquipmentId": "EQ-07",
+    "ReportedBy": "Nguyễn Văn Bình (ca 1)",
+    "ReportedAt": "2026-12-19T13:15:00",
+    "Description": "Hai con lăn bị kẹt, thùng hàng lệch hướng.",
+    "Severity": "Medium"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "Id": "Tech-01",
+    "FullName": "Trần Văn Hùng",
+    "Specialty": "Điện"
+  },
+  {
+    "Id": "Tech-02",
+    "FullName": "Lê Quang Dũng",
+    "Specialty": "Cơ khí"
+  },
+  {
+    "Id": "Tech-03",
+    "FullName": "Phạm Đức Anh",
+    "Specialty": "Điện"
+  },
+  {
+    "Id": "Tech-04",
+    "FullName": "Hoàng Văn Nam",
+    "Specialty": "Cơ khí"
+  },
+  {
+    "Id": "Tech-05",
+    "FullName": "Vũ Thị Hạnh",
+    "Specialty": "Điện"
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "Id": "MS-01",
+    "EquipmentId": "EQ-01",
+    "CycleType": "ByOperatingHours",
+    "CycleValue": 500,
+    "NextDueDate": "2026-12-23"
+  },
+  {
+    "Id": "MS-02",
+    "EquipmentId": "EQ-02",
+    "CycleType": "ByOperatingHours",
+    "CycleValue": 3000,
+    "NextDueDate": "2027-03-02"
+  },
+  {
+    "Id": "MS-03",
+    "EquipmentId": "EQ-03",
+    "CycleType": "ByDays",
+    "CycleValue": 90,
+    "NextDueDate": "2026-12-20"
+  },
+  {
+    "Id": "MS-04",
+    "EquipmentId": "EQ-04",
+    "CycleType": "ByDays",
+    "CycleValue": 90,
+    "NextDueDate": "2026-12-24"
+  },
+  {
+    "Id": "MS-05",
+    "EquipmentId": "EQ-05",
+    "CycleType": "ByOperatingHours",
+    "CycleValue": 2160,
+    "NextDueDate": "2027-02-10"
+  },
+  {
+    "Id": "MS-06",
+    "EquipmentId": "EQ-06",
+    "CycleType": "ByDays",
+    "CycleValue": 60,
+    "NextDueDate": "2026-12-14"
+  },
+  {
+    "Id": "MS-07",
+    "EquipmentId": "EQ-09",
+    "CycleType": "ByOperatingHours",
+    "CycleValue": 2000,
+    "NextDueDate": "2026-12-22"
+  },
+  {
+    "Id": "MS-08",
+    "EquipmentId": "EQ-01",
+    "CycleType": "ByDays",
+    "CycleValue": 365,
+    "NextDueDate": "2026-12-26"
+  }
+]

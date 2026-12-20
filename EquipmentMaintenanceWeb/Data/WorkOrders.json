@@ -1,0 +1,179 @@
+[
+  {
+    "$type": "Corrective",
+    "BreakdownReportId": "BR-001",
+    "Id": "WO-001",
+    "EquipmentId": "EQ-05",
+    "TechnicianId": "Tech-03",
+    "CreatedDate": "2026-08-10",
+    "DueDate": "2026-08-12",
+    "CompletedDate": "2026-08-11",
+    "Status": "Completed",
+    "UsedParts": [
+      {
+        "SparePartId": "SP-05",
+        "Quantity": 2,
+        "UnitPriceAtIssue": 175000
+      },
+      {
+        "SparePartId": "SP-06",
+        "Quantity": 1,
+        "UnitPriceAtIssue": 110000
+      }
+    ]
+  },
+  {
+    "$type": "Preventive",
+    "ScheduleId": "MS-04",
+    "Id": "WO-002",
+    "EquipmentId": "EQ-04",
+    "TechnicianId": "Tech-04",
+    "CreatedDate": "2026-09-21",
+    "DueDate": "2026-09-27",
+    "CompletedDate": "2026-09-25",
+    "Status": "Completed",
+    "UsedParts": [
+      {
+        "SparePartId": "SP-08",
+        "Quantity": 12,
+        "UnitPriceAtIssue": 65000
+      },
+      {
+        "SparePartId": "SP-06",
+        "Quantity": 2,
+        "UnitPriceAtIssue": 110000
+      }
+    ]
+  },
+  {
+    "$type": "Corrective",
+    "BreakdownReportId": "BR-002",
+    "Id": "WO-003",
+    "EquipmentId": "EQ-05",
+    "TechnicianId": "Tech-05",
+    "CreatedDate": "2026-10-19",
+    "DueDate": "2026-10-22",
+    "CompletedDate": "2026-10-21",
+    "Status": "Completed",
+    "UsedParts": [
+      {
+        "SparePartId": "SP-07",
+        "Quantity": 2,
+        "UnitPriceAtIssue": 80000
+      },
+      {
+        "SparePartId": "SP-05",
+        "Quantity": 1,
+        "UnitPriceAtIssue": 180000
+      }
+    ]
+  },
+  {
+    "$type": "Preventive",
+    "ScheduleId": "MS-06",
+    "Id": "WO-004",
+    "EquipmentId": "EQ-06",
+    "TechnicianId": "Tech-04",
+    "CreatedDate": "2026-12-08",
+    "DueDate": "2026-12-14",
+    "CompletedDate": null,
+    "Status": "Cancelled",
+    "UsedParts": []
+  },
+  {
+    "$type": "Preventive",
+    "ScheduleId": "MS-07",
+    "Id": "WO-005",
+    "EquipmentId": "EQ-09",
+    "TechnicianId": "Tech-01",
+    "CreatedDate": "2026-12-15",
+    "DueDate": "2026-12-22",
+    "CompletedDate": null,
+    "Status": "InProgress",
+    "UsedParts": []
+  },
+  {
+    "$type": "Preventive",
+    "ScheduleId": "MS-01",
+    "Id": "WO-006",
+    "EquipmentId": "EQ-01",
+    "TechnicianId": "Tech-01",
+    "CreatedDate": "2026-12-16",
+    "DueDate": "2026-12-23",
+    "CompletedDate": null,
+    "Status": "Assigned",
+    "UsedParts": []
+  },
+  {
+    "$type": "Corrective",
+    "BreakdownReportId": "BR-003",
+    "Id": "WO-007",
+    "EquipmentId": "EQ-10",
+    "TechnicianId": "Tech-02",
+    "CreatedDate": "2026-12-17",
+    "DueDate": "2026-12-24",
+    "CompletedDate": null,
+    "Status": "InProgress",
+    "UsedParts": []
+  },
+  {
+    "$type": "Preventive",
+    "ScheduleId": "MS-04",
+    "Id": "WO-008",
+    "EquipmentId": "EQ-04",
+    "TechnicianId": "Tech-02",
+    "CreatedDate": "2026-12-17",
+    "DueDate": "2026-12-24",
+    "CompletedDate": null,
+    "Status": "Assigned",
+    "UsedParts": []
+  },
+  {
+    "$type": "Corrective",
+    "BreakdownReportId": "BR-004",
+    "Id": "WO-009",
+    "EquipmentId": "EQ-02",
+    "TechnicianId": "Tech-01",
+    "CreatedDate": "2026-12-18",
+    "DueDate": "2026-12-21",
+    "CompletedDate": null,
+    "Status": "Assigned",
+    "UsedParts": []
+  },
+  {
+    "$type": "Corrective",
+    "BreakdownReportId": "BR-005",
+    "Id": "WO-010",
+    "EquipmentId": "EQ-05",
+    "TechnicianId": "Tech-03",
+    "CreatedDate": "2026-12-18",
+    "DueDate": "2026-12-20",
+    "CompletedDate": null,
+    "Status": "InProgress",
+    "UsedParts": []
+  },
+  {
+    "$type": "Preventive",
+    "ScheduleId": "MS-08",
+    "Id": "WO-011",
+    "EquipmentId": "EQ-01",
+    "TechnicianId": null,
+    "CreatedDate": "2026-12-19",
+    "DueDate": "2026-12-26",
+    "CompletedDate": null,
+    "Status": "New",
+    "UsedParts": []
+  },
+  {
+    "$type": "Corrective",
+    "BreakdownReportId": "BR-006",
+    "Id": "WO-012",
+    "EquipmentId": "EQ-07",
+    "TechnicianId": null,
+    "CreatedDate": "2026-12-19",
+    "DueDate": "2026-12-22",
+    "CompletedDate": null,
+    "Status": "New",
+    "UsedParts": []
+  }
+]

@@ -3,18 +3,16 @@ autonumber
 actor OP as Operator
 participant BC as BreakdownController
 participant BS as BreakdownService
-participant RE as IRepository~EquipmentAsset~
+participant RR as IRepository~T~
 participant EQ as EquipmentAsset
 participant CR as CorrectiveWorkOrderCreator
-participant RB as IRepository~BreakdownReport~
-participant RW as IRepository~WorkOrder~
 OP->>BC: POST ReportBreakdown(ReportBreakdownViewModel)
 alt ModelState không hợp lệ
   BC-->>OP: View(vm) kèm lỗi nhập liệu
 else hợp lệ
   BC->>BS: SubmitBreakdownReport(equipmentId, reportedBy, description, severity)
-  BS->>RE: GetById(equipmentId)
-  RE-->>BS: equipment
+  BS->>RR: _equipments.GetById(equipmentId)
+  RR-->>BS: equipment
   BS->>EQ: EnsureMaintainable()  [QT-01, chặn Decommissioned]
   BS->>EQ: EnsureCanReportBreakdown()  [QT-08, chặn Broken]
   BS->>BS: report = new BreakdownReport(...)
@@ -25,9 +23,9 @@ else hợp lệ
   CR->>CR: CreateWorkOrder(newId, equipmentId, today)
   Note right of CR: new CorrectiveWorkOrder(...)<br/>DueDate = today + số ngày theo Severity<br/>rồi gọi Validate()
   CR-->>BS: workOrder (CorrectiveWorkOrder, New)
-  BS->>RB: Add(report)
-  BS->>RE: Update(equipment)
-  BS->>RW: Add(workOrder)
+  BS->>RR: _reports.Add(report)
+  BS->>RR: _equipments.Update(equipment)
+  BS->>RR: _workOrders.Add(workOrder)
   BS-->>BC: BreakdownSubmissionResult(report.Id, workOrder.Id)
   BC-->>OP: RedirectToAction("Details", "Breakdown", reportId)
 end

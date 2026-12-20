@@ -1,0 +1,27 @@
+[
+  {
+    "Id": "SUP-01",
+    "Name": "Công ty Thiết bị điện Minh Phát",
+    "PhoneNumber": "02435550101"
+  },
+  {
+    "Id": "SUP-02",
+    "Name": "Công ty Vòng bi Hà Thành",
+    "PhoneNumber": "02435550102"
+  },
+  {
+    "Id": "SUP-03",
+    "Name": "Công ty Máy công cụ Đông Á",
+    "PhoneNumber": "02435550103"
+  },
+  {
+    "Id": "SUP-04",
+    "Name": "Công ty Thiết bị nâng Việt Long",
+    "PhoneNumber": "02435550104"
+  },
+  {
+    "Id": "SUP-05",
+    "Name": "Cửa hàng Vật tư Hồng Hà",
+    "PhoneNumber": "02435550105"
+  }
+]

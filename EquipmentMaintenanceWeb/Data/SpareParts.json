@@ -1,0 +1,82 @@
+[
+  {
+    "Id": "SP-01",
+    "Name": "Dầu máy nén khí (lít)",
+    "UnitPrice": 120000,
+    "StockQuantity": 40,
+    "MinimumStockLevel": 10,
+    "SupplierId": "SUP-05"
+  },
+  {
+    "Id": "SP-02",
+    "Name": "Lọc gió máy nén",
+    "UnitPrice": 350000,
+    "StockQuantity": 8,
+    "MinimumStockLevel": 3,
+    "SupplierId": "SUP-05"
+  },
+  {
+    "Id": "SP-03",
+    "Name": "Dây curoa B52",
+    "UnitPrice": 95000,
+    "StockQuantity": 15,
+    "MinimumStockLevel": 5,
+    "SupplierId": "SUP-05"
+  },
+  {
+    "Id": "SP-04",
+    "Name": "Công tắc tơ 32A",
+    "UnitPrice": 420000,
+    "StockQuantity": 2,
+    "MinimumStockLevel": 4,
+    "SupplierId": "SUP-01"
+  },
+  {
+    "Id": "SP-05",
+    "Name": "Phớt bơm 35 mm",
+    "UnitPrice": 180000,
+    "StockQuantity": 9,
+    "MinimumStockLevel": 4,
+    "SupplierId": "SUP-02"
+  },
+  {
+    "Id": "SP-06",
+    "Name": "Mỡ bò chịu nhiệt (kg)",
+    "UnitPrice": 110000,
+    "StockQuantity": 20,
+    "MinimumStockLevel": 5,
+    "SupplierId": "SUP-05"
+  },
+  {
+    "Id": "SP-07",
+    "Name": "Vòng bi 6205",
+    "UnitPrice": 85000,
+    "StockQuantity": 3,
+    "MinimumStockLevel": 5,
+    "SupplierId": "SUP-02"
+  },
+  {
+    "Id": "SP-08",
+    "Name": "Cáp thép 10 mm (mét)",
+    "UnitPrice": 65000,
+    "StockQuantity": 60,
+    "MinimumStockLevel": 20,
+    "SupplierId": "SUP-04"
+  },
+  {
+    "Id": "SP-09",
+    "Name": "Cầu chì 63A",
+    "UnitPrice": 45000,
+    "StockQuantity": 30,
+    "MinimumStockLevel": 10,
+    "SupplierId": "SUP-01"
+  },
+  {
+    "Id": "SP-10",
+    "Name": "Con lăn băng tải",
+    "UnitPrice": 210000,
+    "StockQuantity": 12,
+    "MinimumStockLevel": 6,
+    "SupplierId": "SUP-03"
+  }
+]

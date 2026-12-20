@@ -1,0 +1,27 @@
+[
+  {
+    "Id": "LOC-01",
+    "Name": "Khu A",
+    "Department": "Xưởng gia công cơ khí"
+  },
+  {
+    "Id": "LOC-02",
+    "Name": "Khu B",
+    "Department": "Trạm khí nén và thông gió"
+  },
+  {
+    "Id": "LOC-03",
+    "Name": "Khu C",
+    "Department": "Xưởng đóng gói"
+  },
+  {
+    "Id": "LOC-04",
+    "Name": "Khu D",
+    "Department": "Trạm bơm"
+  },
+  {
+    "Id": "LOC-05",
+    "Name": "Khu E",
+    "Department": "Kho vật tư"
+  }
+]
