@@ -19,7 +19,8 @@ Kho dữ liệu: D1 `EquipmentAssets.json`, D2 `MaintenanceSchedules.json`, D3 `
 ## 2. Cây thư mục
 
 ```text
-EquipmentMaintenance.slnx                (hoặc .sln)
+EquipmentMaintenance.slnx
+README.md                                hướng dẫn chạy, kiểm thử, đóng gói
 EquipmentMaintenanceWeb/
 ├── Models/                              [Tầng 3]
 │   ├── EquipmentAsset.cs                (abstract)
@@ -70,6 +71,7 @@ EquipmentMaintenanceWeb/
 │   ├── TechnicianService.cs
 │   ├── CatalogService.cs
 │   ├── SparePartService.cs
+│   ├── IdGenerator.cs                   (internal static, sinh mã MS-, BR-, WO-; §6)
 │   ├── Strategies/
 │   │   ├── CalendarDaysStrategy.cs
 │   │   └── OperatingHoursStrategy.cs
@@ -92,20 +94,32 @@ EquipmentMaintenanceWeb/
 │   ├── ReportController.cs
 │   ├── AccountController.cs
 │   └── HomeController.cs                (template: Index, Error; không tính vào 10)
-├── ViewModels/                          [Tầng 1] (§3.3)
+├── ViewModels/                          [Tầng 1] 14 ViewModel ở §3.3, cùng:
+│   ├── DisplayText.cs                   (static: nhãn, màu badge cho enum; định dạng tiền)
+│   └── ErrorViewModel.cs                (của template, chuyển từ Models/ sang)
 ├── Views/                               [Tầng 1]
-│   ├── Shared/_Layout.cshtml, Error.cshtml, _ValidationScriptsPartial.cshtml
+│   ├── Shared/_Layout.cshtml, Error.cshtml, _ValidationScriptsPartial.cshtml, _FormErrors.cshtml
 │   ├── Home/ Equipment/ Technician/ Location/ Supplier/ Schedule/
-│   └── Breakdown/ WorkOrder/ SparePart/ Report/ Account/
-├── wwwroot/                             [Tầng 1] css/, js/ (phẳng, không CDN)
+│   ├── Breakdown/ WorkOrder/ SparePart/ Report/ Account/
+│   └── partial dùng chung: Schedule/_ScheduleTable, SparePart/_PartTable, WorkOrder/_Actions
+├── wwwroot/                             [Tầng 1] phẳng, không CDN
+│   ├── css/                             bootstrap.min.css, site.css
+│   ├── js/                              jquery.min.js, bootstrap.bundle.min.js, jquery.validate.min.js,
+│   │                                    jquery.validate.unobtrusive.min.js, site.js
+│   └── favicon.ico
 ├── appsettings.json
 └── Program.cs
 EquipmentMaintenance.Tests/
-├── Models/       EquipmentAssetTests.cs, WorkOrderTests.cs, SparePartTests.cs, MaintenanceScheduleTests.cs
-├── Services/     BreakdownServiceTests.cs, WorkOrderServiceTests.cs
+├── Models/       EquipmentAssetTests.cs, WorkOrderTests.cs, SparePartTests.cs, MaintenanceScheduleTests.cs,
+│                 BreakdownReportTests.cs
+├── Services/     BreakdownServiceTests.cs, WorkOrderServiceTests.cs, EquipmentServiceTests.cs,
+│                 ScheduleServiceTests.cs
 ├── Patterns/     ScheduleStrategyTests.cs, WorkOrderCreatorTests.cs
 ├── Repositories/ JsonRepositoryTests.cs
-└── Fakes/        InMemoryRepository.cs
+└── Fakes/        InMemoryRepository.cs, TestData.cs (hàm tạo đối tượng mẫu)
+docs/
+├── SPEC.md
+└── diagrams/     Hinh01 … Hinh16 (.svg, .png)
 ```
 
 ---
@@ -322,7 +336,7 @@ Constructor tạo mới: `BreakdownReport(string id, string equipmentId, string 
 
 ### 4.11 `Technician` — D4
 
-`Id` (người dùng nhập, `Tech-01`), `FullName`, `Specialty` ("Điện" hoặc "Cơ khí"). `UpdateDetails(fullName, specialty)`, `Validate()`.
+`Id` (người dùng nhập, `Tech-01`), `FullName`, `Specialty` (ví dụ "Điện", "Cơ khí"; chỉ kiểm tra không rỗng). `UpdateDetails(fullName, specialty)`, `Validate()`.
 
 ### 4.12 `Location`
 
@@ -501,7 +515,7 @@ public class MaintenanceOptions
 - 8 dòng `AddScoped<IXxxService, XxxService>()`
 - `AddSingleton<IScheduleCalculationStrategy, CalendarDaysStrategy>()`, `AddSingleton<IScheduleCalculationStrategy, OperatingHoursStrategy>()`
 - `AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o => { o.LoginPath = "/Account/Login"; o.AccessDeniedPath = "/Account/AccessDenied"; })`, `AddAuthorization()`
-- `AddControllersWithViews(o => o.Filters.Add(new AuthorizeFilter()))`: mặc định mọi trang cần đăng nhập; `AccountController.Login`, `HomeController.Error` gắn `[AllowAnonymous]`.
+- `AddControllersWithViews(o => o.Filters.Add(new AuthorizeFilter()))`: mặc định mọi trang cần đăng nhập; `AccountController.Login`, `HomeController.Error` gắn `[AllowAnonymous]`. Cùng chỗ này đặt thông báo lỗi model binding tiếng Việt qua `o.ModelBindingMessageProvider` (để trống, không phải số, giá trị không hợp lệ).
 - Văn hóa (culture): đặt cố định `en-US` cho model binding bằng `app.UseRequestLocalization(new RequestLocalizationOptions().SetDefaultCulture("en-US").AddSupportedCultures("en-US").AddSupportedUICultures("en-US"))`, đặt ngay sau `UseExceptionHandler`. Lý do: máy Windows tiếng Việt dùng dấu phẩy thập phân, còn jQuery Validation và `<input type=number>` gửi dấu chấm, nên `AverageDailyHours = 7.5` hay `UnitPrice` sẽ bị báo sai định dạng. Ngày trên View định dạng tường minh `dd/MM/yyyy`.
 - Pipeline: `UseExceptionHandler("/Home/Error")` (khi không phải Development), `UseRouting`, `UseAuthentication`, `UseAuthorization`, `MapStaticAssets()`, `MapControllerRoute(...).WithStaticAssets()`.
 
@@ -532,7 +546,7 @@ Hạn hoàn thành khi tạo lệnh (Factory Method, §10.2):
 - Lệnh định kỳ: `DueDate = max(today, schedule.NextDueDate)`.
 - Lệnh sửa chữa: `DueDate = today + số ngày theo Severity`: Critical 1, High 2, Medium 3, Low 7.
 
-Sinh mã tự động (`MS-`, `BR-`, `WO-`): Service lấy số lớn nhất trong phần đuôi các Id hiện có cộng 1, giữ độ dài (`MS-09` → `MS-10`, `WO-012` → `WO-013`). Mã danh mục (thiết bị, KTV, vị trí, nhà cung cấp, phụ tùng) do người dùng nhập; trùng → `DomainValidationException`.
+Sinh mã tự động (`MS-`, `BR-`, `WO-`): Service gọi `IdGenerator.NextId(items, prefix, defaultDigits)`, lấy số lớn nhất trong phần đuôi các Id hiện có cộng 1, giữ độ dài (`MS-09` → `MS-10`, `WO-012` → `WO-013`). Mã danh mục (thiết bị, KTV, vị trí, nhà cung cấp, phụ tùng) do người dùng nhập; trùng → `DomainValidationException`.
 
 Hàm khác của Service (không phải QT nhưng phải làm đúng):
 
@@ -772,6 +786,8 @@ Quy ước: mẫu AAA; tên `UTxx_Lop_Ham_TinhHuong_KetQua`; dùng `Assert.Throw
 | UT-12 | `UT12_WorkOrderService_Complete_ByOtherTechnician_ThrowsWorkOrderAccessDeniedException` | Phân quyền Tầng 3 |
 | UT-13 | `UT13_WorkOrderCreator_CreatesCorrectProductAndDueDate` (Preventive: DueDate theo lịch; Corrective Critical: today + 1) | Factory Method |
 | UT-14 | `UT14_JsonRepository_SaveAndReload_PreservesDerivedTypesAndUsedParts` (ghi vào thư mục tạm rồi đọc lại; kiểm tra `$type` ra đúng lớp con và `UsedParts` không mất) | `[JsonPolymorphic]`, Composition |
+
+Mỗi mã UT có thêm các ca phụ cùng tiền tố `UTxx_` (biên, ca đi đúng, ca bị chặn không ghi gì). Tổng 74 hàm test, 148 ca khi chạy (tính cả từng bộ dữ liệu `[Theory]`). Các ca phụ phủ thêm bất biến của mọi Model, 3 ràng buộc chặn (`EquipmentService.Decommission`, `ScheduleService.GeneratePreventiveWorkOrder`, `WorkOrderService.CancelWorkOrder`) và việc `InMemoryRepository<T>` cư xử giống `JsonRepository<T>`.
 
 UT-15 (`CalendarMonthsStrategy`) chỉ viết khi làm bài mở rộng C12.
 
