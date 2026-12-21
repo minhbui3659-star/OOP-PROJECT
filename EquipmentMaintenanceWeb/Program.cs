@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using EquipmentMaintenanceWeb.Interfaces;
 using EquipmentMaintenanceWeb.Options;
 using EquipmentMaintenanceWeb.Repositories;
@@ -50,6 +52,21 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
+
+    // Bản đóng gói: tự mở trình duyệt
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        var url = app.Urls.FirstOrDefault() ?? "http://localhost:5000";
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            app.Logger.LogInformation("Đã mở trình duyệt tại {Url}", url);
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or PlatformNotSupportedException)
+        {
+            app.Logger.LogWarning("Không mở được trình duyệt, hãy tự mở {Url}: {Message}", url, ex.Message);
+        }
+    });
 }
 
 // Số thập phân dùng dấu chấm
