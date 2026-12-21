@@ -6,13 +6,13 @@ Công nghệ: .NET 10, ASP.NET Core MVC (Razor), lưu file JSON bằng `System.T
 ## Kiến trúc và mẫu thiết kế
 
 - **4 tầng theo DIP:** Giao diện (`Views`, `ViewModels`) → Điều khiển (`Controllers`) → Nghiệp vụ (`Models`, `Services`, `Interfaces`) → Dữ liệu (`Repositories`, `Data`). Mọi interface, kể cả `IRepository<T>`, nằm ở tầng Nghiệp vụ.
-- **Strategy:** `IScheduleCalculationStrategy` với `CalendarDaysStrategy` (theo ngày) và `OperatingHoursStrategy` (theo giờ vận hành).
+- **Strategy:** `IScheduleCalculationStrategy` với `CalendarDaysStrategy` (theo ngày), `OperatingHoursStrategy` (theo giờ vận hành) và `CalendarMonthsStrategy` (theo tháng dương lịch). Thêm cách tính mới chỉ cần một lớp và một dòng đăng ký DI.
 - **Factory Method:** `WorkOrderCreator` (abstract) với `PreventiveWorkOrderCreator` và `CorrectiveWorkOrderCreator`.
 - **Repository:** `JsonRepository<T>` đọc và ghi 8 file JSON, mỗi lần đọc trả đối tượng mới.
 
 ```text
 EquipmentMaintenanceWeb/      ứng dụng Web MVC
-EquipmentMaintenance.Tests/   148 ca kiểm thử xUnit (UT-01 → UT-14)
+EquipmentMaintenance.Tests/   153 ca kiểm thử xUnit (UT-01 → UT-15)
 docs/                         đặc tả SPEC.md và 16 hình sơ đồ
 ```
 
@@ -40,7 +40,7 @@ cd publish
 .\EquipmentMaintenanceWeb.exe
 ```
 
-Chạy `.exe` ngay trong thư mục `publish/` để ứng dụng tìm thấy `wwwroot/` và `Data/`.
+Chạy `.exe` ngay trong thư mục `publish/` (nhấp đúp cũng được) để ứng dụng tìm thấy `wwwroot/` và `Data/`. Trình duyệt mặc định sẽ tự mở trang đăng nhập; nếu không, tự mở `http://localhost:5000`.
 
 ## Đăng nhập và demo
 

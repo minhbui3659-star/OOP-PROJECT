@@ -74,7 +74,8 @@ EquipmentMaintenanceWeb/
 │   ├── IdGenerator.cs                   (internal static, sinh mã MS-, BR-, WO-; §6)
 │   ├── Strategies/
 │   │   ├── CalendarDaysStrategy.cs
-│   │   └── OperatingHoursStrategy.cs
+│   │   ├── OperatingHoursStrategy.cs
+│   │   └── CalendarMonthsStrategy.cs    (mở rộng: theo tháng dương lịch)
 │   └── Factories/
 │       ├── WorkOrderCreator.cs          (abstract)
 │       ├── PreventiveWorkOrderCreator.cs
@@ -162,7 +163,7 @@ Một Controller được gọi nhiều IService để nạp dropdown (ví dụ 
 | `EquipmentFormViewModel` | Equipment Create/Edit | `Id` [Required], `Name` [Required], `AssetType` ("Electrical"/"Mechanical"), `LocationId`, `SupplierId`, `InstalledDate`, `OperatingHours` [Range(0, int.MaxValue)], `AverageDailyHours` [Range(0.1, 24)], `PowerRatingKw?`, `VoltageV?`, `LoadCapacityKg?` |
 | `TechnicianFormViewModel` | Technician Create/Edit | `Id`, `FullName`, `Specialty` |
 | `LocationFormViewModel`, `SupplierFormViewModel` | Location/Supplier | `Id`, `Name`, `Department` / `PhoneNumber` |
-| `ScheduleFormViewModel` | Schedule Create | `EquipmentId`, `CycleType`, `CycleValue` [Range(1, int.MaxValue)] |
+| `ScheduleFormViewModel` | Schedule Create | `EquipmentId`, `CycleType`, `CycleValue` [Range(1, 100000)]; `IValidatableObject` chặn thêm theo kiểu: `ByDays` ≤ 3650, `ByCalendarMonths` ≤ 120 |
 | `ReportBreakdownViewModel` | Breakdown ReportBreakdown | `EquipmentId` [Required], `ReportedBy` [Required], `Description` [Required, StringLength(500)], `Severity` |
 | `AssignWorkOrderViewModel` | WorkOrder Assign | `WorkOrderId`, `TechnicianId` [Required] |
 | `CompleteWorkOrderViewModel` + `UsedPartLineViewModel` | WorkOrder Complete | `WorkOrderId`, `List<UsedPartLineViewModel> Lines` (mỗi dòng `SparePartId`, `Quantity` [Range(1, int.MaxValue)]) |
@@ -306,7 +307,7 @@ Thêm `BreakdownReportId` (`string`, không rỗng). Constructor tạo mới: `(
 
 ### 4.8 `MaintenanceSchedule` — D2
 
-`Id` (tự sinh `MS-01`), `EquipmentId`, `CycleType` (`ScheduleCycleType`), `CycleValue` (`int`, > 0: số ngày hoặc số giờ), `NextDueDate` (`DateOnly`).
+`Id` (tự sinh `MS-01`), `EquipmentId`, `CycleType` (`ScheduleCycleType`), `CycleValue` (`int`, > 0: số ngày, số giờ hoặc số tháng), `NextDueDate` (`DateOnly`).
 
 Bất biến: (1) `Id`, `EquipmentId` không rỗng; (2) `CycleValue > 0`; (3) `CycleType` hợp lệ; (4) `NextDueDate` mới không trước ngày hoàn thành lệnh.
 
@@ -356,7 +357,7 @@ Constructor tạo mới: `BreakdownReport(string id, string equipmentId, string 
 | --- | --- |
 | `EquipmentStatus` | `Active`, `Broken`, `Decommissioned` |
 | `WorkOrderStatus` | `New`, `Assigned`, `InProgress`, `Completed`, `Cancelled` |
-| `ScheduleCycleType` | `ByDays`, `ByOperatingHours` (bài mở rộng C12 sẽ thêm `ByCalendarMonths`, **không** thêm sẵn) |
+| `ScheduleCycleType` | `ByDays`, `ByOperatingHours`, `ByCalendarMonths` (mở rộng, §10.1) |
 | `BreakdownSeverity` | `Low`, `Medium`, `High`, `Critical` |
 | `UserRole` | `MaintenanceManager`, `Technician`, `Operator` |
 
@@ -513,11 +514,12 @@ public class MaintenanceOptions
 - `builder.Services.Configure<MaintenanceOptions>(builder.Configuration.GetSection(MaintenanceOptions.SectionName));`
 - `AddSingleton(typeof(IRepository<>), typeof(JsonRepository<>))`
 - 8 dòng `AddScoped<IXxxService, XxxService>()`
-- `AddSingleton<IScheduleCalculationStrategy, CalendarDaysStrategy>()`, `AddSingleton<IScheduleCalculationStrategy, OperatingHoursStrategy>()`
+- `AddSingleton<IScheduleCalculationStrategy, CalendarDaysStrategy>()`, `AddSingleton<IScheduleCalculationStrategy, OperatingHoursStrategy>()`, `AddSingleton<IScheduleCalculationStrategy, CalendarMonthsStrategy>()`
 - `AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o => { o.LoginPath = "/Account/Login"; o.AccessDeniedPath = "/Account/AccessDenied"; })`, `AddAuthorization()`
 - `AddControllersWithViews(o => o.Filters.Add(new AuthorizeFilter()))`: mặc định mọi trang cần đăng nhập; `AccountController.Login`, `HomeController.Error` gắn `[AllowAnonymous]`. Cùng chỗ này đặt thông báo lỗi model binding tiếng Việt qua `o.ModelBindingMessageProvider` (để trống, không phải số, giá trị không hợp lệ).
 - Văn hóa (culture): đặt cố định `en-US` cho model binding bằng `app.UseRequestLocalization(new RequestLocalizationOptions().SetDefaultCulture("en-US").AddSupportedCultures("en-US").AddSupportedUICultures("en-US"))`, đặt ngay sau `UseExceptionHandler`. Lý do: máy Windows tiếng Việt dùng dấu phẩy thập phân, còn jQuery Validation và `<input type=number>` gửi dấu chấm, nên `AverageDailyHours = 7.5` hay `UnitPrice` sẽ bị báo sai định dạng. Ngày trên View định dạng tường minh `dd/MM/yyyy`.
 - Pipeline: `UseExceptionHandler("/Home/Error")` (khi không phải Development), `UseRouting`, `UseAuthentication`, `UseAuthorization`, `MapStaticAssets()`, `MapControllerRoute(...).WithStaticAssets()`.
+- Bản đóng gói (khi không phải Development): đăng ký `app.Lifetime.ApplicationStarted`, mở trình duyệt mặc định tới `app.Urls.FirstOrDefault() ?? "http://localhost:5000"` bằng `Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })`; lỗi `Win32Exception`, `InvalidOperationException`, `PlatformNotSupportedException` chỉ ghi cảnh báo vào log.
 
 Creator của Factory Method **không** đăng ký DI (lý do ở §10.2).
 
@@ -540,6 +542,7 @@ Công thức QT-05:
 
 - `CalendarDaysStrategy` (`ByDays`): `completedDate.AddDays(cycleValue)`.
 - `OperatingHoursStrategy` (`ByOperatingHours`): `completedDate.AddDays(Math.Max(1, (int)Math.Floor(cycleValue / equipment.AverageDailyHours)))`. Làm tròn xuống để bảo trì sớm hơn chứ không trễ, tối thiểu 1 ngày.
+- `CalendarMonthsStrategy` (`ByCalendarMonths`): `completedDate.AddMonths(cycleValue)`. Tháng đích thiếu ngày thì lùi về ngày cuối tháng (31/01 + 1 tháng = 28/02, năm nhuận 29/02).
 
 Hạn hoàn thành khi tạo lệnh (Factory Method, §10.2):
 
@@ -691,11 +694,11 @@ Sơ đồ tuần tự: `Hinh13_Sequence_UC05`. Sơ đồ trạng thái: `Hinh14_
 | Vai trò | Lớp |
 | --- | --- |
 | Strategy | `IScheduleCalculationStrategy` |
-| ConcreteStrategy | `CalendarDaysStrategy` (`CycleType => ByDays`), `OperatingHoursStrategy` (`CycleType => ByOperatingHours`) |
+| ConcreteStrategy | `CalendarDaysStrategy` (`CycleType => ByDays`), `OperatingHoursStrategy` (`CycleType => ByOperatingHours`), `CalendarMonthsStrategy` (`CycleType => ByCalendarMonths`) |
 | Context | `MaintenanceSchedule.UpdateNextDueDate(strategy, completedDate, equipment)` |
 | Client | `WorkOrderService`, `ScheduleService` (nhận `IEnumerable<IScheduleCalculationStrategy>` qua DI, chọn bằng `Single(s => s.CycleType == ...)`) |
 
-Bài mở rộng C12 (làm trước mặt giảng viên, **không làm sẵn**): thêm `ByCalendarMonths` vào `ScheduleCycleType`; tạo `CalendarMonthsStrategy` (`completedDate.AddMonths(cycleValue)`); thêm một dòng đăng ký Singleton trong Program.cs; viết UT-15 (lịch 3 tháng, hoàn thành 31/01 → 30/04). Không sửa `MaintenanceSchedule`, `WorkOrderService`, `ScheduleService` hay hai strategy cũ.
+Mở rộng theo tháng dương lịch (đã cài, minh họa nguyên lý Open/Closed): thêm `ByCalendarMonths` vào `ScheduleCycleType`; tạo `CalendarMonthsStrategy` (`completedDate.AddMonths(cycleValue)`); thêm một dòng đăng ký Singleton trong Program.cs; thêm nhãn `"Theo tháng"` và đơn vị `"tháng"` trong `DisplayText`; giới hạn 120 tháng trong `ScheduleFormViewModel`; viết UT-15. **Không** sửa `MaintenanceSchedule`, `WorkOrderService`, `ScheduleService` hay hai strategy cũ: `MaintenanceSchedule` nhận kiểu mới nhờ `Enum.IsDefined`, Service tự chọn chiến lược qua DI. Kịch bản mở rộng `InspectionWorkOrder` (Factory Method) vẫn để ở dạng đề xuất, chưa cài.
 
 Sơ đồ: `Hinh15_Strategy`.
 
@@ -766,7 +769,7 @@ Kịch bản demo:
 
 ---
 
-## 12. Unit Test xUnit (UT-01 → UT-14)
+## 12. Unit Test xUnit (UT-01 → UT-15)
 
 Quy ước: mẫu AAA; tên `UTxx_Lop_Ham_TinhHuong_KetQua`; dùng `Assert.Throws<T>()` cho ca bị chặn. Test Service dùng `Fakes/InMemoryRepository<T> : IRepository<T>`; lớp giả này lưu chuỗi JSON (dùng cùng `JsonSerializerOptions` với `JsonRepository<T>`) và trả **bản sao mới** ở mỗi lần đọc, giống hành vi thật. `IOptions<MaintenanceOptions>` tạo bằng `Options.Create(...)`.
 
@@ -786,10 +789,9 @@ Quy ước: mẫu AAA; tên `UTxx_Lop_Ham_TinhHuong_KetQua`; dùng `Assert.Throw
 | UT-12 | `UT12_WorkOrderService_Complete_ByOtherTechnician_ThrowsWorkOrderAccessDeniedException` | Phân quyền Tầng 3 |
 | UT-13 | `UT13_WorkOrderCreator_CreatesCorrectProductAndDueDate` (Preventive: DueDate theo lịch; Corrective Critical: today + 1) | Factory Method |
 | UT-14 | `UT14_JsonRepository_SaveAndReload_PreservesDerivedTypesAndUsedParts` (ghi vào thư mục tạm rồi đọc lại; kiểm tra `$type` ra đúng lớp con và `UsedParts` không mất) | `[JsonPolymorphic]`, Composition |
+| UT-15 | `UT15_CalendarMonthsStrategy_MonthEnd_ClampsToLastDayOfMonth` (31/01 + 3 tháng = 30/04; 31/01 + 1 tháng = 28/02 năm thường, 29/02 năm nhuận; kèm ca 12 tháng không phụ thuộc giờ vận hành) | QT-05, Strategy mở rộng |
 
-Mỗi mã UT có thêm các ca phụ cùng tiền tố `UTxx_` (biên, ca đi đúng, ca bị chặn không ghi gì). Tổng 74 hàm test, 148 ca khi chạy (tính cả từng bộ dữ liệu `[Theory]`). Các ca phụ phủ thêm bất biến của mọi Model, 3 ràng buộc chặn (`EquipmentService.Decommission`, `ScheduleService.GeneratePreventiveWorkOrder`, `WorkOrderService.CancelWorkOrder`) và việc `InMemoryRepository<T>` cư xử giống `JsonRepository<T>`.
-
-UT-15 (`CalendarMonthsStrategy`) chỉ viết khi làm bài mở rộng C12.
+Mỗi mã UT có thêm các ca phụ cùng tiền tố `UTxx_` (biên, ca đi đúng, ca bị chặn không ghi gì). Tổng 76 hàm test, 153 ca khi chạy (tính cả từng bộ dữ liệu `[Theory]`). Các ca phụ phủ thêm bất biến của mọi Model, 3 ràng buộc chặn (`EquipmentService.Decommission`, `ScheduleService.GeneratePreventiveWorkOrder`, `WorkOrderService.CancelWorkOrder`) và việc `InMemoryRepository<T>` cư xử giống `JsonRepository<T>`.
 
 Lưu kết quả: `dotnet test --logger "trx;LogFileName=test-results.trx"` và chụp màn hình kết quả.
 
@@ -803,5 +805,5 @@ dotnet publish EquipmentMaintenanceWeb -c Release -r win-x64 --self-contained tr
 
 - `.csproj` khai báo `Data/**` với `CopyToOutputDirectory` và `CopyToPublishDirectory` = `PreserveNewest`. `appsettings.json` và static assets (`wwwroot`) đi theo mặc định.
 - Kiểm tra thư mục `publish/` có `EquipmentMaintenanceWeb.exe`, `appsettings.json`, `Data/`, `wwwroot/`.
-- Chạy `.exe`: console hiện `http://localhost:5000`, mở bằng trình duyệt. Chép `publish/` sang máy khác (không cài .NET SDK), chạy lại, chụp màn hình làm minh chứng C17.
+- Chạy `.exe` (nhấp đúp trong thư mục `publish/`): console hiện `http://localhost:5000` và trình duyệt mặc định tự mở trang đăng nhập (§5.5). Chép `publish/` sang máy khác (không cài .NET SDK), chạy lại, chụp màn hình làm minh chứng C17.
 
