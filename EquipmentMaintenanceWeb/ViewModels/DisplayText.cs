@@ -58,6 +58,16 @@ public static class DisplayText
     {
         ScheduleCycleType.ByDays => "Theo ngày",
         ScheduleCycleType.ByOperatingHours => "Theo giờ vận hành",
+        ScheduleCycleType.ByCalendarMonths => "Theo tháng",
+        _ => type.ToString()
+    };
+
+    /// <summary>Đơn vị của giá trị chu kỳ.</summary>
+    public static string Unit(ScheduleCycleType type) => type switch
+    {
+        ScheduleCycleType.ByDays => "ngày",
+        ScheduleCycleType.ByOperatingHours => "giờ vận hành",
+        ScheduleCycleType.ByCalendarMonths => "tháng",
         _ => type.ToString()
     };
 

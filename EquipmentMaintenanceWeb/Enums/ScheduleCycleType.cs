@@ -4,5 +4,6 @@ namespace EquipmentMaintenanceWeb.Enums;
 public enum ScheduleCycleType
 {
     ByDays,
-    ByOperatingHours
+    ByOperatingHours,
+    ByCalendarMonths
 }

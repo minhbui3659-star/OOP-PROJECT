@@ -12,7 +12,7 @@
                 <tr>
                     <td>@item.Id</td>
                     <td>@item.EquipmentId - @equipments.GetValueOrDefault(item.EquipmentId, "")</td>
-                    <td>@DisplayText.Number(item.CycleValue) @(item.CycleType == ScheduleCycleType.ByDays ? "ngày" : "giờ vận hành")</td>
+                    <td>@DisplayText.Number(item.CycleValue) @DisplayText.Unit(item.CycleType)</td>
                     <td>
                         @item.NextDueDate.ToString("dd/MM/yyyy")
                         @if (item.NextDueDate < today)

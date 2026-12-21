@@ -7,6 +7,7 @@ namespace EquipmentMaintenanceWeb.ViewModels;
 public class ScheduleFormViewModel : IValidatableObject
 {
     private const int MaxDays = 3650;
+    private const int MaxMonths = 120;
 
     [Required(ErrorMessage = "Hãy chọn thiết bị.")]
     [Display(Name = "Thiết bị")]
@@ -26,6 +27,11 @@ public class ScheduleFormViewModel : IValidatableObject
         if (CycleType == ScheduleCycleType.ByDays && CycleValue > MaxDays)
         {
             yield return new ValidationResult("Chu kỳ theo ngày tối đa 3650 ngày.", [nameof(CycleValue)]);
+        }
+
+        if (CycleType == ScheduleCycleType.ByCalendarMonths && CycleValue > MaxMonths)
+        {
+            yield return new ValidationResult("Chu kỳ theo tháng tối đa 120 tháng.", [nameof(CycleValue)]);
         }
     }
 }

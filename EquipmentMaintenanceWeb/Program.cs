@@ -16,6 +16,7 @@ builder.Services.AddSingleton(typeof(IRepository<>), typeof(JsonRepository<>));
 // Tầng 3
 builder.Services.AddSingleton<IScheduleCalculationStrategy, CalendarDaysStrategy>();
 builder.Services.AddSingleton<IScheduleCalculationStrategy, OperatingHoursStrategy>();
+builder.Services.AddSingleton<IScheduleCalculationStrategy, CalendarMonthsStrategy>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 builder.Services.AddScoped<ITechnicianService, TechnicianService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
